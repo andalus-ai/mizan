@@ -1,0 +1,153 @@
+# Agent Instructions
+
+## Project purpose
+
+Mizan is a Java-first, modular ecosystem for mathematical representation, interpretation, reasoning, formalization, and verification. It connects mathematical inputs with numerical computing, symbolic engines, and formal theorem provers without making any one provider mandatory.
+
+Related projects:
+- **Aljabr** owns Java-first numerical, linear algebra, statistical, tensor, and scientific computation.
+- **MizanLean** provides Java interoperability with Lean 4.
+- **Lean 4 / Mathlib** provide the external theorem-proving environment and mathematical library.
+- CAS and rendering engines are optional providers.
+
+Mizan is not intended to reimplement every mathematical or computational capability.
+
+## Architectural principles
+
+1. Keep modules cohesive and responsibilities explicit.
+2. Follow SOLID principles without gratuitous abstractions.
+3. Maintain a single source of truth for public contracts.
+4. Avoid god classes, god packages, and oversized source files.
+5. Prefer composition and capability-oriented contracts.
+6. Keep integrations optional and provider-neutral.
+7. Avoid circular dependencies.
+8. Prefer immutable mathematical representations.
+9. Preserve mathematical meaning, assumptions, and provenance.
+10. Optimize only when measurements justify it.
+
+A one-stop mathematical ecosystem must not become a monolith.
+
+## Module ownership
+
+### Math IR
+Owns mathematical expressions, numeric semantics, mathematical types, domains, symbols, assumptions, propositions, and engine-neutral serialization contracts.
+
+Math IR must not depend on MizanLean, Aljabr, Lean internals, CAS implementations, LaTeX parser implementations, rendering frameworks, or AI providers.
+
+### Interpretation
+Owns parsing workflows, symbol resolution, semantic analysis, type checking, and domain/assumption analysis. It must distinguish syntactic validity from semantic validity.
+
+### Transformation
+Owns visitors, immutable transformers, rewrite rules, normalization pipelines, diagnostics, and transformation traces. It must not silently apply rules whose preconditions are not established.
+
+### Verification
+Owns verification contracts, requests, results, orchestration, and proof-artifact metadata. It must not implement or replace a theorem prover's trusted kernel.
+
+### MizanLean
+Owns Java-to-Lean interoperability, toolchain discovery/configuration, process lifecycle, Lean source submission, diagnostics, and optional Lake integration. It must use the actual Lean environment for proof checking; it must not reimplement Lean's kernel or duplicate Mathlib.
+
+MizanLean should be independently usable by Java applications without requiring Mizan's interpretation layer.
+
+### Integrations
+Aljabr, CAS, rendering, OCR, and other providers are optional integrations behind stable Java contracts. Do not make them mandatory dependencies of Math IR.
+
+## Dependency rules
+
+- Math IR is foundational.
+- Interpretation and transformation consume Math IR.
+- Verification consumes Math IR and verification contracts.
+- MizanLean integrates with verification contracts and Lean-specific tooling.
+- Aljabr and CAS adapters exchange Math IR through explicit contracts.
+- Applications compose only the capabilities they need.
+
+Forbidden dependencies include:
+- Math IR -> MizanLean
+- Math IR -> Aljabr
+- Math IR -> CAS implementation
+- Aljabr -> Mizan
+- Core -> optional provider implementation
+
+Do not introduce circular dependencies.
+
+## Java and JDK policy
+
+JDK 28 is the primary development target for this project. The minimum supported JDK and release compatibility policy must be explicitly documented before implementation artifacts are published.
+
+Use modern Java features when they improve clarity, safety, or performance:
+- Records for suitable immutable data carriers.
+- Sealed interfaces for controlled expression families.
+- Pattern matching for readable structural processing.
+- Valhalla value objects when supported by the selected toolchain and justified by value semantics and measurements.
+- Vector API for computational kernels, primarily in Aljabr rather than Math IR.
+- FFM for justified native integrations.
+
+Do not make public APIs unnecessarily dependent on preview features. Check the actual target JDK documentation and build before relying on feature status. Benchmark performance-sensitive changes.
+
+## Mathematical correctness
+
+Always distinguish:
+- Exact values from approximate values.
+- Mathematical real numbers from floating-point representations.
+- Expression types from mathematical domains.
+- Assumptions from proven propositions.
+- Symbolic equivalence from numerical similarity.
+- CAS output from formally verified results.
+- Proof validity from correctness of the original input interpretation.
+
+Never silently assume that a variable is real, a denominator is nonzero, a matrix is invertible, or a function is continuous/differentiable. Record required preconditions and assumptions explicitly.
+
+## Expression transformation
+
+Keep visitor, transformer, rewrite-rule, and pipeline responsibilities separate.
+
+Transformations should preserve unchanged nodes where practical, retain provenance, report diagnostics, respect preconditions, support bounded execution, and detect cycles or repeated states. Provide trace information when requested.
+
+## API and implementation conventions
+
+Public APIs should have clear contracts, meaningful domain types, predictable lifecycle and failure behavior, useful diagnostics, and no unnecessary provider leakage.
+
+Avoid duplicate abstractions and speculative frameworks. Split API and implementation artifacts only when independent dependency selection, alternative implementations, compatibility, or lifecycle boundaries justify it.
+
+## Serialization and compatibility
+
+Math IR serialization must be versioned and engine-neutral. Do not use Java implementation class names as canonical node identifiers. Preserve exact numeric semantics, expression structure, types, domains, assumptions, definitions, and optional provenance. Handle unknown extensions explicitly.
+
+## Testing
+
+Meaningful features require tests appropriate to their behavior:
+- Unit tests for value and expression semantics.
+- Property-based tests for mathematical invariants.
+- Golden tests for serialization.
+- Integration tests for external providers.
+- Architecture tests for dependency boundaries.
+- Benchmarks for performance-sensitive changes.
+
+Cover edge cases, assumptions, exact values, and invalid operations. Compilation alone is not sufficient validation. Never claim Lean verification unless the actual Lean environment checked the proof.
+
+## MizanLean process safety
+
+Treat Lean project execution as execution of external code. Use explicit timeouts, cancellation and cleanup, controlled working directories, configurable resource limits where available, clear diagnostics, safe temporary-file handling, and explicit toolchain selection.
+
+Do not silently install or change toolchains. Do not execute untrusted downloaded projects without appropriate isolation and authorization.
+
+## Documentation
+
+Update relevant documentation when architecture or behavior changes. Keep README, architecture, design, development, integration, and decision documentation consistent with the implementation. Mark proposals and planned capabilities clearly; do not document unimplemented features as available.
+
+Use Mermaid for source-controlled diagrams when they clarify relationships or workflows.
+
+## Build and change management
+
+Follow existing Gradle conventions. Avoid duplicated dependency versions, unnecessary plugins, hidden build-time downloads, and unnecessary native dependencies. Keep optional integrations independently selectable.
+
+Before significant changes:
+1. Inspect existing code and architecture.
+2. Identify the owning module.
+3. Check for existing reusable contracts.
+4. Explain dependency and compatibility impacts.
+
+Prefer small, cohesive changes. Update tests, docs, and relevant ADRs together. Report commands actually executed and their results; never claim unrun checks passed.
+
+## Implementation philosophy
+
+Prefer the smallest complete, reusable implementation. Do not over-generalize mathematical abstractions, duplicate existing capabilities, couple core APIs to external engines, or optimize without measurements. The goal is a trustworthy, extensible, Java-first mathematical ecosystem with excellent developer experience.
