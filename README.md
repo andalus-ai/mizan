@@ -1,0 +1,34 @@
+# Mizan
+
+**Mizan** is a Java-first mathematical interpretation, reasoning, formalization, and verification ecosystem.
+
+Mizan connects mathematical representations and reasoning workflows with numerical computing, symbolic engines, and formal theorem provers. It is designed as a modular ecosystem: core mathematical representations remain independent of optional computation and verification providers.
+
+## Project direction
+
+- **Math IR** — an engine-neutral representation of mathematical expressions, types, domains, assumptions, and propositions.
+- **Interpretation** — parsing, semantic analysis, symbol resolution, and mathematical formalization.
+- **Transformation** — expression traversal, normalization, and mathematically justified rewrite rules.
+- **MizanLean** — Java interoperability with Lean 4 for formalization workflows and proof checking.
+- **Integrations** — optional providers such as Aljabr, computer algebra systems, and mathematical renderers.
+
+## Design principles
+
+- Java-first, modular, and provider-neutral.
+- Mathematical meaning, assumptions, and provenance are explicit.
+- Exact values are distinguished from approximate numerical representations.
+- Formal verification is delegated to the actual theorem prover.
+- Optional integrations do not become mandatory dependencies of the core.
+- Modern JDK capabilities are adopted when they provide measurable or meaningful benefits.
+
+## Status
+
+Mizan is in its initial architecture and foundation phase. Public APIs, modules, and integrations are being developed incrementally. Proposed capabilities are not necessarily implemented yet.
+
+## Documentation
+
+Architecture and development documentation will be maintained in [docs/](docs/).
+
+## License
+
+License selection and repository licensing metadata will be established before the first public implementation release.
