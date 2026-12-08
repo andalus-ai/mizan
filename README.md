@@ -27,7 +27,13 @@ Mizan is in its initial architecture and foundation phase. Public APIs, modules,
 
 ## Documentation
 
-Architecture and development documentation will be maintained in [docs/](docs/).
+- [Architecture overview](docs/architecture/overview.md)
+- [Module boundaries](docs/architecture/module-boundaries.md)
+- [Dependency rules](docs/architecture/dependency-rules.md)
+- [MizanLean architecture](docs/architecture/mizan-lean.md)
+- [JDK policy](docs/development/jdk-policy.md)
+- [Architecture decision records](docs/decisions/README.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## License
 
