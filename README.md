@@ -23,14 +23,17 @@ Mizan connects mathematical representations and reasoning workflows with numeric
 
 ## Status
 
-Mizan is in its initial architecture and foundation phase. Public APIs, modules, and integrations are being developed incrementally. Proposed capabilities are not necessarily implemented yet.
+Mizan is in its initial implementation phase. The first Math IR module establishes immutable expression nodes and explicit exact/approximate numeric value models. The broader type system, semantic context, transformations, parsers, and integrations are being developed incrementally.
 
 ## Documentation
 
 - [Architecture overview](docs/architecture/overview.md)
 - [Module boundaries](docs/architecture/module-boundaries.md)
 - [Dependency rules](docs/architecture/dependency-rules.md)
+- [Expression transformation architecture](docs/architecture/expression-transformations.md)
 - [MizanLean architecture](docs/architecture/mizan-lean.md)
+- [Math IR v1](docs/design/math-ir-v1.md)
+- [Numeric semantics](docs/design/numeric-semantics.md)
 - [JDK policy](docs/development/jdk-policy.md)
 - [Architecture decision records](docs/decisions/README.md)
 - [Contributing](CONTRIBUTING.md)
