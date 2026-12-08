@@ -7,20 +7,26 @@ import ai.andalus.mizan.math.ir.type.ScalarType;
  * natural numbers, integers, rationals, reals, and complex numbers.
  */
 public enum NumericDomain {
-    NATURAL,
-    INTEGER,
-    RATIONAL,
-    REAL,
-    COMPLEX;
+    NATURAL(0),
+    INTEGER(1),
+    RATIONAL(2),
+    REAL(3),
+    COMPLEX(4);
+
+    private final int inclusionRank;
+
+    NumericDomain(int inclusionRank) {
+        this.inclusionRank = inclusionRank;
+    }
 
     /** Returns whether every value in this domain also belongs to {@code other}. */
     public boolean isSubsetOf(NumericDomain other) {
-        return ordinal() <= other.ordinal();
+        return inclusionRank <= other.inclusionRank;
     }
 
     /** Returns the least listed numeric domain containing both domains. */
     public NumericDomain join(NumericDomain other) {
-        return ordinal() >= other.ordinal() ? this : other;
+        return inclusionRank >= other.inclusionRank ? this : other;
     }
 
     /**
