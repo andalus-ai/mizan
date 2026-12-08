@@ -1,0 +1,65 @@
+# Module Boundaries
+
+This document defines logical ownership. It is not a mandate to create a separate Gradle project for every package or capability.
+
+## Core
+
+### Math IR
+
+Owns:
+- Mathematical expression and proposition models.
+- Exact and approximate numeric semantics.
+- Mathematical type and domain descriptors.
+- Symbols, definitions, assumptions, and contexts.
+- Source provenance contracts.
+- Engine-neutral serialization contracts.
+
+Must remain independent of integrations and parser implementations.
+
+### Math API and core services
+
+Provide cohesive public entry points and shared orchestration only where multiple capabilities need them. Avoid turning core into a service locator or a god module.
+
+## Interpretation
+
+Owns syntax-to-semantics workflows, symbol resolution, semantic analysis, type checking, and domain/assumption analysis. Input-specific parsers remain adapters.
+
+## Transformation
+
+Owns read-only visitors, immutable structural transformers, rewrite rules, normalization pipelines, transformation traces, and diagnostics.
+
+## Verification
+
+Owns provider-neutral verification requests/results, orchestration, and proof-artifact metadata. It does not implement a proof kernel.
+
+## MizanLean
+
+Owns Java interoperability with Lean 4:
+- Lean executable/toolchain discovery and configuration.
+- Process/session lifecycle and communication.
+- Lean source submission and diagnostics.
+- Optional Lake project and dependency management.
+- Lean-specific artifact metadata.
+
+The process integration should be the initial implementation path. A direct native/FFM path is a future option only if justified by a stable interface and measured benefit.
+
+MizanLean should be usable independently where practical and must not require the full Mizan interpretation stack.
+
+## Optional integrations
+
+- **Aljabr:** numerical, linear algebra, tensor, statistical, and scientific execution.
+- **CAS:** symbolic computation providers.
+- **Rendering:** mathematical presentation engines.
+- **Input providers:** OCR, handwriting, voice, and language-model adapters.
+
+These integrations implement explicit contracts and must not leak provider-specific types into foundational Math IR APIs.
+
+## Module creation policy
+
+Create a separate Gradle artifact when at least one meaningful reason exists:
+- Independent dependency selection or optionality.
+- A stable public API with alternative implementations.
+- A distinct lifecycle or runtime boundary.
+- Independent release or compatibility needs.
+
+Otherwise, keep the capability as a package within a cohesive module.
