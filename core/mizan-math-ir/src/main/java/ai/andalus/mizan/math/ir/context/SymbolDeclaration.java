@@ -23,15 +23,16 @@ public record SymbolDeclaration(
         if (displayName.isBlank()) {
             throw new IllegalArgumentException("displayName must not be blank");
         }
-        numericDomain.ifPresent(domain -> {
+        if (numericDomain.isPresent()) {
             if (!(type instanceof ScalarType scalarType)) {
                 throw new IllegalArgumentException("numeric domains require a scalar type");
             }
-            if (domain.scalarType().ordinal() > scalarType.ordinal()) {
+            ScalarType requiredType = numericDomain.orElseThrow().scalarType();
+            if (!scalarType.canRepresent(requiredType)) {
                 throw new IllegalArgumentException(
-                        "declared scalar type cannot represent domain " + domain);
+                        "declared scalar type cannot represent domain " + numericDomain.orElseThrow());
             }
-        });
+        }
     }
 
     public SymbolDeclaration(SymbolId id, String displayName, MathType type) {
