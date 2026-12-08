@@ -5,6 +5,10 @@ plugins {
 group = rootProject.group
 version = rootProject.version
 
+repositories {
+    mavenCentral()
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(28)
@@ -19,5 +23,5 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2")
 }
