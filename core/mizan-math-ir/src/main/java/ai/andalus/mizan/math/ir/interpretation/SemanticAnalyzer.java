@@ -64,7 +64,8 @@ public final class SemanticAnalyzer {
             if (value instanceof ApproximateValue) {
                 return ScalarType.REAL;
             }
-            return unsupported(diagnostics, "Unsupported numeric literal: " + value.getClass().getSimpleName());
+            return unsupported(diagnostics,
+                    "Unsupported numeric literal: " + value.getClass().getSimpleName());
         }
 
         if (expression instanceof SymbolExpression symbol) {
@@ -86,7 +87,7 @@ public final class SemanticAnalyzer {
                 }
                 return null;
             }
-            return inferUnary(unary.operator(), scalar, diagnostics);
+            return inferUnary(unary.operator(), scalar);
         }
 
         if (expression instanceof BinaryExpression binary) {
@@ -146,11 +147,11 @@ public final class SemanticAnalyzer {
             return functionType.outputType();
         }
 
-        return unsupported(diagnostics, "Unsupported expression node: " + expression.getClass().getName());
+        return unsupported(diagnostics,
+                "Unsupported expression node: " + expression.getClass().getName());
     }
 
-    private MathType inferUnary(
-            UnaryOperator operator, ScalarType operand, List<SemanticDiagnostic> diagnostics) {
+    private MathType inferUnary(UnaryOperator operator, ScalarType operand) {
         return switch (operator) {
             case NEGATE -> operand;
             case ABSOLUTE_VALUE -> operand == ScalarType.COMPLEX ? ScalarType.REAL : operand;
@@ -224,8 +225,9 @@ public final class SemanticAnalyzer {
         };
     }
 
+    /** Every scalar numeric domain embeds into the complex numbers for equality. */
     private static boolean compatible(ScalarType left, ScalarType right) {
-        return left == right || left != ScalarType.COMPLEX && right != ScalarType.COMPLEX;
+        return true;
     }
 
     private static boolean accepts(MathType expected, MathType actual) {
