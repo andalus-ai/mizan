@@ -23,7 +23,7 @@ Mizan connects mathematical representations and reasoning workflows with numeric
 
 ## Status
 
-Mizan is in its initial implementation phase. The first Math IR module establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, and immutable symbol contexts. The broader type system, semantic context, transformations, parsers, and integrations are being developed incrementally.
+Mizan is in its initial implementation phase. The first Math IR module establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, immutable symbol contexts, propositions, and assumption sets. The broader type system, semantic context, transformations, parsers, and integrations are being developed incrementally.
 
 ## Documentation
 
