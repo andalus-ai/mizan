@@ -113,6 +113,32 @@ class SemanticAnalyzerTest {
     }
 
     @Test
+    void infersSquareRootWithoutAssumingNonNegativity() {
+        var analyzer = new SemanticAnalyzer(SemanticEnvironment.of(
+                MathematicalContext.empty(), List.of()));
+        var expression = new ai.andalus.mizan.math.ir.expression.UnaryExpression(
+                ai.andalus.mizan.math.ir.expression.UnaryOperator.SQUARE_ROOT, integer(4));
+
+        var result = analyzer.analyzeExpression(expression);
+
+        assertTrue(result.isValid());
+        assertEquals(ScalarType.COMPLEX, result.inferredType().orElseThrow());
+    }
+
+    @Test
+    void permitsEqualityAcrossRealAndComplexScalarTypes() {
+        var z = new SymbolId("z");
+        var context = MathematicalContext.of(List.of(
+                new SymbolDeclaration(z, "z", ScalarType.COMPLEX)));
+        var analyzer = new SemanticAnalyzer(SemanticEnvironment.of(context, List.of()));
+
+        var result = analyzer.analyzeProposition(new ComparisonProposition(
+                new SymbolExpression(z), ComparisonOperator.EQUAL, integer(2)));
+
+        assertTrue(result.isValid());
+    }
+
+    @Test
     void acceptsTruthConstantsWithoutDiagnostics() {
         var analyzer = new SemanticAnalyzer(SemanticEnvironment.of(
                 MathematicalContext.empty(), List.of()));
