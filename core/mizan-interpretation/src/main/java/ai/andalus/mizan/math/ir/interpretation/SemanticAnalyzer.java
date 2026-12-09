@@ -103,10 +103,13 @@ public final class SemanticAnalyzer {
                 return null;
             }
             if (binary.operator() == BinaryOperator.POWER) {
-                if (leftScalar == ScalarType.COMPLEX || rightScalar == ScalarType.COMPLEX) {
+                if (leftScalar == ScalarType.COMPLEX
+                        || rightScalar == ScalarType.COMPLEX
+                        || rightScalar != ScalarType.INTEGER) {
                     return ScalarType.COMPLEX;
                 }
-                return ScalarType.REAL;
+                return leftScalar == ScalarType.INTEGER
+                        ? ScalarType.RATIONAL : leftScalar;
             }
             ScalarType joined = join(leftScalar, rightScalar);
             if (binary.operator() == BinaryOperator.DIVIDE
@@ -155,7 +158,9 @@ public final class SemanticAnalyzer {
         return switch (operator) {
             case NEGATE -> operand;
             case ABSOLUTE_VALUE -> operand == ScalarType.COMPLEX ? ScalarType.REAL : operand;
-            case SQUARE_ROOT -> operand == ScalarType.COMPLEX ? ScalarType.COMPLEX : ScalarType.REAL;
+            // Without a non-negativity assumption, the principal square root
+            // of a real value may be complex.
+            case SQUARE_ROOT -> ScalarType.COMPLEX;
         };
     }
 
