@@ -170,8 +170,7 @@ public final class SemanticAnalyzer {
                 return;
             }
             if (!(left instanceof ScalarType leftScalar)
-                    || !(right instanceof ScalarType rightScalar)
-                    || !compatible(leftScalar, rightScalar)) {
+                    || !(right instanceof ScalarType rightScalar)) {
                 error(diagnostics, DiagnosticCode.INCOMPATIBLE_OPERANDS,
                         "Comparison operands have incompatible types: " + left + " and " + right);
                 return;
@@ -223,11 +222,6 @@ public final class SemanticAnalyzer {
             case LESS_THAN, LESS_THAN_OR_EQUAL, GREATER_THAN, GREATER_THAN_OR_EQUAL -> true;
             case EQUAL, NOT_EQUAL -> false;
         };
-    }
-
-    /** Every scalar numeric domain embeds into the complex numbers for equality. */
-    private static boolean compatible(ScalarType left, ScalarType right) {
-        return true;
     }
 
     private static boolean accepts(MathType expected, MathType actual) {
