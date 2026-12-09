@@ -30,6 +30,6 @@ carry proof status and proof artifacts separately.
 ## Deliberate limits
 
 This slice does not implement theorem proving, proposition evaluation,
-quantifiers, binders, proof terms, or source provenance. Predicate declarations
-and arity/type checking are resolved by the interpretation layer. Quantifiers
-and binding semantics need a dedicated design before being added to the core IR.
+quantifiers, binders, or proof terms. Predicate declarations and arity/type
+checking are resolved by the interpretation layer. Quantifiers and binding
+semantics need a dedicated design before being added to the core IR.
