@@ -1,5 +1,6 @@
 package ai.andalus.mizan.transformation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
@@ -15,6 +16,41 @@ import ai.andalus.mizan.math.ir.numeric.IntegerValue;
 import org.junit.jupiter.api.Test;
 
 class MathExpressionTransformerTest {
+    @Test
+    void visitorDispatchesByNodeTypeAndPassesCallerContext() {
+        var expression = new NumericLiteral(IntegerValue.of(7));
+        MathExpressionVisitor<String, String> visitor = new MathExpressionVisitor<>() {
+            @Override
+            public String visitNumericLiteral(NumericLiteral node, String context) {
+                return context + ":" + node.value();
+            }
+
+            @Override
+            public String visitSymbolExpression(SymbolExpression node, String context) {
+                return context + ":symbol";
+            }
+
+            @Override
+            public String visitUnaryExpression(UnaryExpression node, String context) {
+                return context + ":unary";
+            }
+
+            @Override
+            public String visitBinaryExpression(BinaryExpression node, String context) {
+                return context + ":binary";
+            }
+
+            @Override
+            public String visitFunctionCallExpression(
+                    ai.andalus.mizan.math.ir.expression.FunctionCallExpression node,
+                    String context) {
+                return context + ":function";
+            }
+        };
+
+        assertEquals("inspect:7", visitor.visit(expression, "inspect"));
+    }
+
     @Test
     void preservesOriginalTreeWhenNoNodeChanges() {
         var expression = new BinaryExpression(
