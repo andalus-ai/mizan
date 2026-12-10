@@ -36,6 +36,17 @@ class TransformationPipelineTest {
     }
 
     @Test
+    void rewritesNestedNodesBeforeTheirParentsAndReportsStablePath() {
+        var expression = add(add(X, zero()), Y);
+
+        var result = new TransformationPipeline(List.of(new AddZeroRule())).apply(expression);
+
+        assertEquals(TransformationStatus.COMPLETED, result.status());
+        assertEquals(add(X, Y), result.expression());
+        assertEquals("$.left", result.trace().getFirst().expressionPath());
+    }
+
+    @Test
     void doesNotApplyRuleWhenPreconditionIsUnknown() {
         RewriteRule rule = new AddZeroRule() {
             @Override
