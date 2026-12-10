@@ -151,16 +151,15 @@ class SemanticAnalyzerTest {
     }
 
     @Test
-    void reportsNegativeSquareRootLiteralAsDomainError() {
+    void infersNegativeRealSquareRootAsComplex() {
         var analyzer = new SemanticAnalyzer(SemanticEnvironment.of(
                 MathematicalContext.empty(), List.of()));
 
         var result = analyzer.analyzeExpression(
                 new UnaryExpression(UnaryOperator.SQUARE_ROOT, integer(-1)));
 
-        assertFalse(result.isValid());
-        assertEquals(DiagnosticCode.SQUARE_ROOT_OF_NEGATIVE_LITERAL,
-                result.diagnostics().getFirst().code());
+        assertTrue(result.isValid());
+        assertEquals(ScalarType.COMPLEX, result.inferredType().orElseThrow());
     }
 
     @Test
