@@ -22,7 +22,7 @@ Provide cohesive public entry points and shared orchestration only where multipl
 
 ## Interpretation
 
-Owns syntax-to-semantics workflows, symbol resolution, semantic analysis, type checking, and domain/assumption analysis. Input-specific parsers remain adapters.
+The `:core:mizan-interpretation` Gradle module depends on Math IR and owns syntax-to-semantics workflows, symbol resolution, semantic analysis, type checking, and domain/assumption analysis. Input-specific parsers remain adapters and are not dependencies of this module.
 
 ## Transformation
 
