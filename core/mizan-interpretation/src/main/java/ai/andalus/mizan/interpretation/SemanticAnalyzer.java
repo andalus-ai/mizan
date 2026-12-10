@@ -129,11 +129,7 @@ public final class SemanticAnalyzer {
                         && DomainAssumptionChecker.isZero(literal)) {
                     error(diagnostics, DiagnosticCode.DIVISION_BY_ZERO,
                             "A literal zero cannot be used as a denominator");
-                } else if (!(binary.right() instanceof NumericLiteral literal
-                        && !DomainAssumptionChecker.isZero(literal))
-                        && !(binary.right() instanceof SymbolExpression symbol
-                        && DomainAssumptionChecker.establishesNonZero(
-                                environment.assumptions(), symbol))) {
+                } else if (!isKnownNonZeroDenominator(binary.right())) {
                     warning(diagnostics, DiagnosticCode.DIVISION_REQUIRES_NON_ZERO_DENOMINATOR,
                             "The denominator is not established to be non-zero; "
                                     + "provide an explicit non-zero assumption");
@@ -257,6 +253,14 @@ public final class SemanticAnalyzer {
         }
         error(diagnostics, DiagnosticCode.INVALID_PROPOSITION,
                 "Unsupported proposition node: " + proposition.getClass().getName());
+    }
+
+    private boolean isKnownNonZeroDenominator(MathExpression denominator) {
+        if (denominator instanceof NumericLiteral literal) {
+            return !DomainAssumptionChecker.isZero(literal);
+        }
+        return denominator instanceof SymbolExpression symbol
+                && DomainAssumptionChecker.establishesNonZero(environment.assumptions(), symbol);
     }
 
     private static boolean isOrdering(ComparisonOperator operator) {
