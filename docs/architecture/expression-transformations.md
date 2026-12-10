@@ -32,3 +32,13 @@ A transformation pipeline should support:
 - No-op reuse of unchanged immutable nodes where practical.
 
 The initial implementation should favor simple, explicit contracts over a generalized rewrite framework.
+
+
+## Initial implementation
+
+The `:core:mizan-transformation` module provides the initial expression visitor,
+immutable transformer, three-valued rewrite preconditions, deterministic
+post-order pipeline, pass/step budgets, cancellation, cycle detection, traces,
+and optional artifact-level provenance propagation. It intentionally ships no
+built-in algebraic rewrite rules. See [Expression Transformation design](../design/expression-transformations.md)
+for the executable contracts and current limits.

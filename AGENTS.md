@@ -100,7 +100,7 @@ Never silently assume that a variable is real, a denominator is nonzero, a matri
 
 Keep visitor, transformer, rewrite-rule, and pipeline responsibilities separate.
 
-Transformations should preserve unchanged nodes where practical, retain provenance, report diagnostics, respect preconditions, support bounded execution, and detect cycles or repeated states. Provide trace information when requested.
+Transformations should preserve unchanged nodes where practical, retain artifact-level provenance, report diagnostics, respect preconditions, support bounded execution, and detect cycles or repeated states. Provide deterministic trace information. A rewrite rule may run only when its preconditions are explicitly satisfied; unknown preconditions must not authorize a rewrite. Keep visitors, structural transformers, rewrite rules, and pipeline orchestration as separate contracts. The initial expression pipeline is deterministic and post-order, with caller-configurable pass/step limits and cancellation. Do not add default algebraic rules without separately specified mathematical domains and tests.
 
 ## API and implementation conventions
 
