@@ -1,7 +1,7 @@
 package ai.andalus.mizan.transformation;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.List;\nimport java.util.Optional;\nimport ai.andalus.mizan.math.ir.provenance.ArtifactProvenance;
 
 /** Mutable state scoped to one pipeline invocation; never escapes the pipeline. */
 final class TransformationExecution {
@@ -45,8 +45,9 @@ final class TransformationExecution {
     }
 
     TransformationResult result(
-            ai.andalus.mizan.math.ir.expression.MathExpression expression) {
-        return new TransformationResult(expression, status, trace, diagnostics);
+            ai.andalus.mizan.math.ir.expression.MathExpression expression,
+            Optional<ArtifactProvenance> provenance) {
+        return new TransformationResult(expression, status, trace, diagnostics, provenance);
     }
 
     void finish(TransformationStatus terminalStatus) {
