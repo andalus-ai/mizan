@@ -11,7 +11,7 @@ import ai.andalus.mizan.math.ir.expression.MathExpression;
 import ai.andalus.mizan.math.ir.expression.NumericLiteral;
 import ai.andalus.mizan.math.ir.expression.SymbolExpression;
 import ai.andalus.mizan.math.ir.expression.SymbolId;
-import ai.andalus.mizan.math.ir.numeric.IntegerValue;
+import ai.andalus.mizan.math.ir.numeric.IntegerValue;\nimport ai.andalus.mizan.math.ir.provenance.ArtifactId;\nimport ai.andalus.mizan.math.ir.provenance.ArtifactProvenance;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -107,6 +107,22 @@ class TransformationPipelineTest {
 
         assertEquals(TransformationStatus.CANCELLED, result.status());
         assertTrue(result.trace().isEmpty());
+    }
+
+    @Test
+    void propagatesArtifactLineageToDerivedOutput() {
+        var input = new ArtifactProvenance(
+                new ArtifactId("input-expression"), List.of(), List.of());
+        var request = TransformationRequest.withProvenance(
+                add(X, zero()), input, new ArtifactId("normalized-expression"));
+
+        var result = new TransformationPipeline(List.of(new AddZeroRule())).apply(request);
+
+        assertTrue(result.provenance().isPresent());
+        var provenance = result.provenance().orElseThrow();
+        assertEquals(new ArtifactId("normalized-expression"), provenance.artifactId());
+        assertEquals(List.of(new ArtifactId("input-expression")), provenance.derivedFrom());
+        assertTrue(provenance.sources().isEmpty());
     }
 
     private static BinaryExpression add(MathExpression left, MathExpression right) {
