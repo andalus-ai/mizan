@@ -2,6 +2,7 @@ package ai.andalus.mizan.interpretation;
 
 import ai.andalus.mizan.math.ir.assumption.Assumption;
 import ai.andalus.mizan.math.ir.assumption.AssumptionSet;
+import ai.andalus.mizan.math.ir.expression.MathExpression;
 import ai.andalus.mizan.math.ir.expression.NumericLiteral;
 import ai.andalus.mizan.math.ir.expression.SymbolExpression;
 import ai.andalus.mizan.math.ir.numeric.ApproximateValue;
@@ -10,7 +11,6 @@ import ai.andalus.mizan.math.ir.numeric.IntegerValue;
 import ai.andalus.mizan.math.ir.numeric.RationalValue;
 import ai.andalus.mizan.math.ir.proposition.ComparisonOperator;
 import ai.andalus.mizan.math.ir.proposition.ComparisonProposition;
-import ai.andalus.mizan.math.ir.proposition.Proposition;
 
 /**
  * Recognizes only direct, explicit one-variable comparison assumptions.
@@ -25,11 +25,10 @@ final class DomainAssumptionChecker {
                 .map(Assumption::proposition)
                 .filter(ComparisonProposition.class::isInstance)
                 .map(ComparisonProposition.class::cast)
-                .anyMatch(comparison -> isSymbolAndZero(
-                        comparison.left(), comparison.right(), symbol)
-                        && comparison.operator() == ComparisonOperator.NOT_EQUAL
-                        || isSymbolAndZero(comparison.right(), comparison.left(), symbol)
-                        && comparison.operator() == ComparisonOperator.NOT_EQUAL);
+                .anyMatch(comparison ->
+                        (isSymbolAndZero(comparison.left(), comparison.right(), symbol)
+                                || isSymbolAndZero(comparison.right(), comparison.left(), symbol))
+                                && comparison.operator() == ComparisonOperator.NOT_EQUAL);
     }
 
     static boolean establishesNonNegative(AssumptionSet assumptions, SymbolExpression symbol) {
@@ -37,13 +36,13 @@ final class DomainAssumptionChecker {
                 .map(Assumption::proposition)
                 .filter(ComparisonProposition.class::isInstance)
                 .map(ComparisonProposition.class::cast)
-                .anyMatch(comparison -> isSymbolAndZero(
-                        comparison.left(), comparison.right(), symbol)
-                        && (comparison.operator() == ComparisonOperator.GREATER_THAN
-                        || comparison.operator() == ComparisonOperator.GREATER_THAN_OR_EQUAL)
-                        || isSymbolAndZero(comparison.right(), comparison.left(), symbol)
-                        && (comparison.operator() == ComparisonOperator.LESS_THAN
-                        || comparison.operator() == ComparisonOperator.LESS_THAN_OR_EQUAL));
+                .anyMatch(comparison ->
+                        (isSymbolAndZero(comparison.left(), comparison.right(), symbol)
+                                && (comparison.operator() == ComparisonOperator.GREATER_THAN
+                                || comparison.operator() == ComparisonOperator.GREATER_THAN_OR_EQUAL))
+                                || (isSymbolAndZero(comparison.right(), comparison.left(), symbol)
+                                && (comparison.operator() == ComparisonOperator.LESS_THAN
+                                || comparison.operator() == ComparisonOperator.LESS_THAN_OR_EQUAL)));
     }
 
     static boolean isZero(NumericLiteral literal) {
@@ -68,7 +67,7 @@ final class DomainAssumptionChecker {
     }
 
     private static boolean isSymbolAndZero(
-            Object possibleSymbol, Object possibleZero, SymbolExpression expected) {
+            MathExpression possibleSymbol, MathExpression possibleZero, SymbolExpression expected) {
         return possibleSymbol instanceof SymbolExpression actual
                 && actual.symbolId().equals(expected.symbolId())
                 && possibleZero instanceof NumericLiteral literal
