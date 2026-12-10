@@ -11,8 +11,6 @@ import ai.andalus.mizan.math.ir.numeric.RationalValue;
 import ai.andalus.mizan.math.ir.proposition.ComparisonOperator;
 import ai.andalus.mizan.math.ir.proposition.ComparisonProposition;
 import ai.andalus.mizan.math.ir.proposition.Proposition;
-import java.math.BigDecimal;
-import java.math.BigInteger;
 
 /**
  * Recognizes only direct, explicit one-variable comparison assumptions.
@@ -64,7 +62,7 @@ final class DomainAssumptionChecker {
             return decimal.value().signum();
         }
         if (value instanceof ApproximateValue approximate) {
-            return Double.compare(approximate.value(), 0.0d);
+            return approximate.value() == 0.0d ? 0 : Double.compare(approximate.value(), 0.0d);
         }
         throw new IllegalArgumentException("Unsupported numeric value: " + value.getClass());
     }
