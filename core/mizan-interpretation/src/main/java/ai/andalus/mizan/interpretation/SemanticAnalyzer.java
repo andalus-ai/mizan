@@ -92,8 +92,7 @@ public final class SemanticAnalyzer {
                         || scalar == ScalarType.INTEGER) {
                     if (unary.operand() instanceof NumericLiteral literal) {
                         if (DomainAssumptionChecker.signum(literal) < 0) {
-                            error(diagnostics, DiagnosticCode.SQUARE_ROOT_OF_NEGATIVE_LITERAL,
-                                    "Square root of a negative real literal is not real");
+                            // The principal square root is valid over the complex numbers.
                             return ScalarType.COMPLEX;
                         }
                         return ScalarType.REAL;
