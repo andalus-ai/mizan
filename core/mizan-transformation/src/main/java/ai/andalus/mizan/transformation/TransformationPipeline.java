@@ -53,6 +53,11 @@ public final class TransformationPipeline {
     }
 
     public TransformationResult apply(
+            TransformationRequest request, RewriteContext context) {
+        return apply(request, context, () -> false);
+    }
+
+    public TransformationResult apply(
             TransformationRequest request,
             RewriteContext context,
             BooleanSupplier cancellationRequested) {
