@@ -7,7 +7,7 @@ import ai.andalus.mizan.math.ir.type.ScalarType;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable declaration of a symbol in a mathematical scope. */
+/** Immutable declaration of a symbol's identity, display name, type, and optional domain. */
 public record SymbolDeclaration(
         SymbolId id,
         String displayName,
