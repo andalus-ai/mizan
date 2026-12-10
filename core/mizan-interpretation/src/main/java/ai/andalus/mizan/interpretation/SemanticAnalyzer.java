@@ -87,6 +87,28 @@ public final class SemanticAnalyzer {
                 }
                 return null;
             }
+            if (unary.operator() == UnaryOperator.SQUARE_ROOT) {
+                if (scalar == ScalarType.REAL || scalar == ScalarType.RATIONAL
+                        || scalar == ScalarType.INTEGER) {
+                    if (unary.operand() instanceof NumericLiteral literal) {
+                        if (DomainAssumptionChecker.signum(literal) < 0) {
+                            error(diagnostics, DiagnosticCode.SQUARE_ROOT_OF_NEGATIVE_LITERAL,
+                                    "Square root of a negative real literal is not real");
+                            return ScalarType.COMPLEX;
+                        }
+                        return ScalarType.REAL;
+                    }
+                    if (unary.operand() instanceof SymbolExpression symbol
+                            && DomainAssumptionChecker.establishesNonNegative(
+                                    environment.assumptions(), symbol)) {
+                        return ScalarType.REAL;
+                    }
+                    warning(diagnostics, DiagnosticCode.SQUARE_ROOT_REQUIRES_NON_NEGATIVE_ARGUMENT,
+                            "A real square-root operand requires an explicit non-negativity "
+                                    + "assumption to establish a real result");
+                    return ScalarType.COMPLEX;
+                }
+            }
             return inferUnary(unary.operator(), scalar);
         }
 
@@ -101,6 +123,21 @@ public final class SemanticAnalyzer {
                 error(diagnostics, DiagnosticCode.OPERATOR_REQUIRES_SCALAR,
                         binary.operator() + " currently requires scalar operands");
                 return null;
+            }
+            if (binary.operator() == BinaryOperator.DIVIDE) {
+                if (binary.right() instanceof NumericLiteral literal
+                        && DomainAssumptionChecker.isZero(literal)) {
+                    error(diagnostics, DiagnosticCode.DIVISION_BY_ZERO,
+                            "A literal zero cannot be used as a denominator");
+                } else if (!(binary.right() instanceof NumericLiteral literal
+                        && !DomainAssumptionChecker.isZero(literal))
+                        && !(binary.right() instanceof SymbolExpression symbol
+                        && DomainAssumptionChecker.establishesNonZero(
+                                environment.assumptions(), symbol))) {
+                    warning(diagnostics, DiagnosticCode.DIVISION_REQUIRES_NON_ZERO_DENOMINATOR,
+                            "The denominator is not established to be non-zero; "
+                                    + "provide an explicit non-zero assumption");
+                }
             }
             if (binary.operator() == BinaryOperator.POWER) {
                 if (leftScalar == ScalarType.COMPLEX
@@ -259,5 +296,10 @@ public final class SemanticAnalyzer {
     private static void error(
             List<SemanticDiagnostic> diagnostics, DiagnosticCode code, String message) {
         diagnostics.add(new SemanticDiagnostic(DiagnosticSeverity.ERROR, code, message));
+    }
+
+    private static void warning(
+            List<SemanticDiagnostic> diagnostics, DiagnosticCode code, String message) {
+        diagnostics.add(new SemanticDiagnostic(DiagnosticSeverity.WARNING, code, message));
     }
 }
