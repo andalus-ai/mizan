@@ -23,7 +23,7 @@ Mizan connects mathematical representations and reasoning workflows with numeric
 
 ## Status
 
-Mizan is in its initial implementation phase. The Math IR module establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, immutable symbol contexts, propositions, assumption sets, and artifact-level source provenance. The separate Interpretation module provides initial symbol resolution, scalar type inference, predicate/function signature checks, and semantic diagnostics. Transformations, parsers, and integrations are being developed incrementally.
+Mizan is in its initial implementation phase. The Math IR module establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, immutable symbol contexts, propositions, assumption sets, and artifact-level source provenance. The separate Interpretation module provides initial symbol resolution, scalar type inference, predicate/function signature checks, and semantic diagnostics. The Transformation module provides reusable expression visitors, immutable transformers, explicit rewrite preconditions, bounded deterministic pipelines, traces, and artifact-level lineage propagation. Parsers and integrations are being developed incrementally.
 
 ## Documentation
 
