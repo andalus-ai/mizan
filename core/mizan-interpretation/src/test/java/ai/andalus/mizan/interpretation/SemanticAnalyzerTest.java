@@ -2,6 +2,9 @@ package ai.andalus.mizan.interpretation;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import ai.andalus.mizan.math.ir.assumption.Assumption;
+import ai.andalus.mizan.math.ir.assumption.AssumptionId;
+import ai.andalus.mizan.math.ir.assumption.AssumptionSet;
 import ai.andalus.mizan.math.ir.context.MathematicalContext;
 import ai.andalus.mizan.math.ir.context.SymbolDeclaration;
 import ai.andalus.mizan.math.ir.expression.BinaryExpression;
@@ -10,6 +13,8 @@ import ai.andalus.mizan.math.ir.expression.FunctionCallExpression;
 import ai.andalus.mizan.math.ir.expression.NumericLiteral;
 import ai.andalus.mizan.math.ir.expression.SymbolExpression;
 import ai.andalus.mizan.math.ir.expression.SymbolId;
+import ai.andalus.mizan.math.ir.expression.UnaryExpression;
+import ai.andalus.mizan.math.ir.expression.UnaryOperator;
 import ai.andalus.mizan.math.ir.numeric.IntegerValue;
 import ai.andalus.mizan.math.ir.proposition.ComparisonOperator;
 import ai.andalus.mizan.math.ir.proposition.ComparisonProposition;
@@ -113,16 +118,15 @@ class SemanticAnalyzerTest {
     }
 
     @Test
-    void infersSquareRootWithoutAssumingNonNegativity() {
+    void infersSquareRootOfNonNegativeLiteralAsReal() {
         var analyzer = new SemanticAnalyzer(SemanticEnvironment.of(
                 MathematicalContext.empty(), List.of()));
-        var expression = new ai.andalus.mizan.math.ir.expression.UnaryExpression(
-                ai.andalus.mizan.math.ir.expression.UnaryOperator.SQUARE_ROOT, integer(4));
+        var expression = new UnaryExpression(UnaryOperator.SQUARE_ROOT, integer(4));
 
         var result = analyzer.analyzeExpression(expression);
 
         assertTrue(result.isValid());
-        assertEquals(ScalarType.COMPLEX, result.inferredType().orElseThrow());
+        assertEquals(ScalarType.REAL, result.inferredType().orElseThrow());
     }
 
     @Test
