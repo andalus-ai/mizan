@@ -22,7 +22,7 @@ class MathExpressionTransformerTest {
         MathExpressionVisitor<String, String> visitor = new MathExpressionVisitor<>() {
             @Override
             public String visitNumericLiteral(NumericLiteral node, String context) {
-                return context + ":" + node.value();
+                return context + ":" + ((IntegerValue) node.value()).value();
             }
 
             @Override
