@@ -1,5 +1,6 @@
 package ai.andalus.mizan.interpretation;
 
+import ai.andalus.mizan.math.ir.assumption.AssumptionSet;
 import ai.andalus.mizan.math.ir.context.MathematicalContext;
 import ai.andalus.mizan.math.ir.expression.SymbolId;
 import java.util.Collection;
@@ -10,16 +11,18 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Immutable semantic declarations used during interpretation.
- * Mathematical values/functions live in MathematicalContext; predicates have
- * a separate signature because a proposition is not a MathType expression.
+ * Immutable declarations and explicit premises used during interpretation.
+ * Assumptions support limited structural domain checks; they are not theorem-proved
+ * or closed under arbitrary logical inference.
  */
 public record SemanticEnvironment(
         MathematicalContext mathematicalContext,
-        Map<SymbolId, PredicateDeclaration> predicates) {
+        Map<SymbolId, PredicateDeclaration> predicates,
+        AssumptionSet assumptions) {
     public SemanticEnvironment {
         Objects.requireNonNull(mathematicalContext, "mathematicalContext");
         Objects.requireNonNull(predicates, "predicates");
+        Objects.requireNonNull(assumptions, "assumptions");
         var copy = new LinkedHashMap<SymbolId, PredicateDeclaration>();
         predicates.forEach((id, declaration) -> {
             Objects.requireNonNull(id, "predicate id");
@@ -32,8 +35,22 @@ public record SemanticEnvironment(
         predicates = Collections.unmodifiableMap(copy);
     }
 
+    /** Backwards-compatible constructor with no assumptions. */
+    public SemanticEnvironment(
+            MathematicalContext mathematicalContext,
+            Map<SymbolId, PredicateDeclaration> predicates) {
+        this(mathematicalContext, predicates, AssumptionSet.empty());
+    }
+
     public static SemanticEnvironment of(
             MathematicalContext context, Collection<PredicateDeclaration> declarations) {
+        return of(context, declarations, AssumptionSet.empty());
+    }
+
+    public static SemanticEnvironment of(
+            MathematicalContext context,
+            Collection<PredicateDeclaration> declarations,
+            AssumptionSet assumptions) {
         Objects.requireNonNull(declarations, "declarations");
         var indexed = new LinkedHashMap<SymbolId, PredicateDeclaration>();
         for (var declaration : declarations) {
@@ -43,7 +60,7 @@ public record SemanticEnvironment(
                         "duplicate predicate id: " + declaration.id().value());
             }
         }
-        return new SemanticEnvironment(context, indexed);
+        return new SemanticEnvironment(context, indexed, assumptions);
     }
 
     public Optional<PredicateDeclaration> resolvePredicate(SymbolId id) {
