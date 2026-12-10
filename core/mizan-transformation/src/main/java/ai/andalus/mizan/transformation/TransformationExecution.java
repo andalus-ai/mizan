@@ -4,26 +4,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Mutable state scoped to one pipeline invocation; never escapes the pipeline. */
-final class TransformationExecution {\n    private final int maxSteps;
+final class TransformationExecution {
+    private final int maxSteps;
     private final List<TransformationStep> trace = new ArrayList<>();
     private final List<TransformationDiagnostic> diagnostics = new ArrayList<>();
     private TransformationStatus status = TransformationStatus.COMPLETED;
     private boolean stopped;
+
+    TransformationExecution(int maxSteps) {
+        this.maxSteps = maxSteps;
+    }
 
     boolean stopped() {
         return stopped;
     }
 
     boolean hasStepCapacity() {
-        return true;
+        return trace.size() < maxSteps;
     }
 
     void addStep(TransformationStep step) {
         trace.add(step);
-    }
-
-    int stepCount() {
-        return trace.size();
     }
 
     void addDiagnostic(TransformationDiagnostic diagnostic) {
@@ -43,16 +44,9 @@ final class TransformationExecution {\n    private final int maxSteps;
         }
     }
 
-    TransformationResult result(ai.andalus.mizan.math.ir.expression.MathExpression expression) {
+    TransformationResult result(
+            ai.andalus.mizan.math.ir.expression.MathExpression expression) {
         return new TransformationResult(expression, status, trace, diagnostics);
-    }
-
-    List<TransformationStep> trace() {
-        return List.copyOf(trace);
-    }
-
-    List<TransformationDiagnostic> diagnostics() {
-        return List.copyOf(diagnostics);
     }
 
     void finish(TransformationStatus terminalStatus) {
