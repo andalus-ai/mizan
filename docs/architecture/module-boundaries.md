@@ -22,11 +22,11 @@ Provide cohesive public entry points and shared orchestration only where multipl
 
 ## Interpretation
 
-Owns syntax-to-semantics workflows, symbol resolution, semantic analysis, type checking, and domain/assumption analysis. Input-specific parsers remain adapters.
+The `:core:mizan-interpretation` Gradle module depends on Math IR and owns syntax-to-semantics workflows, symbol resolution, semantic analysis, type checking, and domain/assumption analysis. Input-specific parsers remain adapters and are not dependencies of this module.
 
 ## Transformation
 
-Owns read-only visitors, immutable structural transformers, rewrite rules, normalization pipelines, transformation traces, and diagnostics.
+The `:core:mizan-transformation` Gradle module depends only on Math IR. It owns read-only expression visitors, immutable structural transformers, rewrite-rule contracts, bounded rewrite pipelines, transformation traces, diagnostics, and artifact-level provenance propagation. It must not depend on Interpretation or optional providers.
 
 ## Verification
 

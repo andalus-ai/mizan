@@ -6,7 +6,7 @@ Mizan connects mathematical representations and reasoning workflows with numeric
 
 ## Project direction
 
-- **Math IR** — an engine-neutral representation of mathematical expressions, types, domains, assumptions, and propositions.
+- **Math IR** — an engine-neutral representation of mathematical expressions, types, domains, assumptions, propositions, and provenance.
 - **Interpretation** — parsing, semantic analysis, symbol resolution, and mathematical formalization.
 - **Transformation** — expression traversal, normalization, and mathematically justified rewrite rules.
 - **MizanLean** — Java interoperability with Lean 4 for formalization workflows and proof checking.
@@ -34,6 +34,8 @@ Mizan is in its initial implementation phase. The Math IR module now includes im
 - [MizanLean architecture](docs/architecture/mizan-lean.md)
 - [Math IR v1](docs/design/math-ir-v1.md)
 - [Numeric semantics](docs/design/numeric-semantics.md)
+- [Source provenance](docs/design/source-provenance.md)
+- [Interpretation semantics](docs/design/interpretation-semantics.md)
 - [JDK policy](docs/development/jdk-policy.md)
 - [Architecture decision records](docs/decisions/README.md)
 - [Contributing](CONTRIBUTING.md)
