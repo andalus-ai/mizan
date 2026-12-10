@@ -149,4 +149,103 @@ class SemanticAnalyzerTest {
 
         assertTrue(analyzer.analyzeProposition(TruthProposition.TRUE).isValid());
     }
+
+    @Test
+    void reportsNegativeSquareRootLiteralAsDomainError() {
+        var analyzer = new SemanticAnalyzer(SemanticEnvironment.of(
+                MathematicalContext.empty(), List.of()));
+
+        var result = analyzer.analyzeExpression(
+                new UnaryExpression(UnaryOperator.SQUARE_ROOT, integer(-1)));
+
+        assertFalse(result.isValid());
+        assertEquals(DiagnosticCode.SQUARE_ROOT_OF_NEGATIVE_LITERAL,
+                result.diagnostics().getFirst().code());
+    }
+
+    @Test
+    void reportsUnknownSquareRootDomainAsWarning() {
+        var x = new SymbolId("x");
+        var context = MathematicalContext.of(List.of(
+                new SymbolDeclaration(x, "x", ScalarType.REAL)));
+        var analyzer = new SemanticAnalyzer(SemanticEnvironment.of(context, List.of()));
+
+        var result = analyzer.analyzeExpression(new UnaryExpression(
+                UnaryOperator.SQUARE_ROOT, new SymbolExpression(x)));
+
+        assertTrue(result.isValid());
+        assertEquals(ScalarType.COMPLEX, result.inferredType().orElseThrow());
+        assertEquals(DiagnosticSeverity.WARNING, result.diagnostics().getFirst().severity());
+        assertEquals(DiagnosticCode.SQUARE_ROOT_REQUIRES_NON_NEGATIVE_ARGUMENT,
+                result.diagnostics().getFirst().code());
+    }
+
+    @Test
+    void refinesSquareRootUsingExplicitNonNegativeAssumption() {
+        var x = new SymbolId("x");
+        var symbol = new SymbolExpression(x);
+        var context = MathematicalContext.of(List.of(
+                new SymbolDeclaration(x, "x", ScalarType.REAL)));
+        var assumptions = AssumptionSet.of(List.of(new Assumption(
+                new AssumptionId("x-nonnegative"),
+                new ComparisonProposition(
+                        symbol, ComparisonOperator.GREATER_THAN_OR_EQUAL, integer(0)))));
+        var analyzer = new SemanticAnalyzer(
+                SemanticEnvironment.of(context, List.of(), assumptions));
+
+        var result = analyzer.analyzeExpression(
+                new UnaryExpression(UnaryOperator.SQUARE_ROOT, symbol));
+
+        assertTrue(result.isValid());
+        assertEquals(ScalarType.REAL, result.inferredType().orElseThrow());
+        assertTrue(result.diagnostics().isEmpty());
+    }
+
+    @Test
+    void rejectsLiteralDivisionByZero() {
+        var analyzer = new SemanticAnalyzer(SemanticEnvironment.of(
+                MathematicalContext.empty(), List.of()));
+
+        var result = analyzer.analyzeExpression(new BinaryExpression(
+                BinaryOperator.DIVIDE, integer(1), integer(0)));
+
+        assertFalse(result.isValid());
+        assertEquals(DiagnosticCode.DIVISION_BY_ZERO,
+                result.diagnostics().getFirst().code());
+    }
+
+    @Test
+    void warnsWhenSymbolicDenominatorIsNotKnownToBeNonZero() {
+        var x = new SymbolId("x");
+        var context = MathematicalContext.of(List.of(
+                new SymbolDeclaration(x, "x", ScalarType.REAL)));
+        var analyzer = new SemanticAnalyzer(SemanticEnvironment.of(context, List.of()));
+
+        var result = analyzer.analyzeExpression(new BinaryExpression(
+                BinaryOperator.DIVIDE, integer(1), new SymbolExpression(x)));
+
+        assertTrue(result.isValid());
+        assertEquals(DiagnosticSeverity.WARNING, result.diagnostics().getFirst().severity());
+        assertEquals(DiagnosticCode.DIVISION_REQUIRES_NON_ZERO_DENOMINATOR,
+                result.diagnostics().getFirst().code());
+    }
+
+    @Test
+    void acceptsSymbolicDenominatorWithExplicitNonZeroAssumption() {
+        var x = new SymbolId("x");
+        var symbol = new SymbolExpression(x);
+        var context = MathematicalContext.of(List.of(
+                new SymbolDeclaration(x, "x", ScalarType.REAL)));
+        var assumptions = AssumptionSet.of(List.of(new Assumption(
+                new AssumptionId("x-nonzero"),
+                new ComparisonProposition(symbol, ComparisonOperator.NOT_EQUAL, integer(0)))));
+        var analyzer = new SemanticAnalyzer(
+                SemanticEnvironment.of(context, List.of(), assumptions));
+
+        var result = analyzer.analyzeExpression(new BinaryExpression(
+                BinaryOperator.DIVIDE, integer(1), symbol));
+
+        assertTrue(result.isValid());
+        assertTrue(result.diagnostics().isEmpty());
+    }
 }
