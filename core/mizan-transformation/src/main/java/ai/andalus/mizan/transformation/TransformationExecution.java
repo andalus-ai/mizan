@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Mutable state scoped to one pipeline invocation; never escapes the pipeline. */
-final class TransformationExecution {
+final class TransformationExecution {\n    private final int maxSteps;
     private final List<TransformationStep> trace = new ArrayList<>();
     private final List<TransformationDiagnostic> diagnostics = new ArrayList<>();
     private TransformationStatus status = TransformationStatus.COMPLETED;
