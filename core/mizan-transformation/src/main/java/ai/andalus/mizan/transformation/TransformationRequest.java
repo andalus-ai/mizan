@@ -3,7 +3,6 @@ package ai.andalus.mizan.transformation;
 import ai.andalus.mizan.math.ir.expression.MathExpression;
 import ai.andalus.mizan.math.ir.provenance.ArtifactId;
 import ai.andalus.mizan.math.ir.provenance.ArtifactProvenance;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -23,9 +22,13 @@ public record TransformationRequest(
             throw new IllegalArgumentException(
                     "input provenance and output artifact id must be supplied together");
         }
-        if (inputProvenance.isPresent()
-                && inputProvenance.orElseThrow().artifactId().equals(outputArtifactId.orElseThrow())) {
-            throw new IllegalArgumentException("output artifact id must differ from input artifact id");
+        if (inputProvenance.isPresent()) {
+            ArtifactId inputId = inputProvenance.orElseThrow().artifactId();
+            ArtifactId outputId = outputArtifactId.orElseThrow();
+            if (inputId.equals(outputId)) {
+                throw new IllegalArgumentException(
+                        "output artifact id must differ from input artifact id");
+            }
         }
     }
 
