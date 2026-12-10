@@ -55,7 +55,7 @@ implemented in this slice. In particular, type inference does not prove that a
 division denominator is nonzero or that an expression satisfies a declared
 numeric domain.
 
-## Diagnostics and source provenance
+## Assumption-aware domain checks\n\nThe analyzer recognizes only explicit, structurally direct comparison assumptions\nwhose other side is the exact numeric zero literal. It does not infer facts from\ncompound formulas, chained inequalities, arithmetic rearrangement, or other\nassumptions. Assumptions remain premises supplied by the caller, not theorems\nproved by Mizan.\n\nDefinite violations (currently literal division by zero and a negative real\nsquare-root literal) are errors. Unknown domain conditions are warnings and do\nnot make `SemanticAnalysisResult.isValid()` false. This distinction avoids\nmisrepresenting missing information as a mathematical contradiction.\n\n## Diagnostics and source provenance
 
 This first version reports stable codes and messages but does not yet attach
 source spans to individual diagnostics. The Math IR currently has artifact-level
