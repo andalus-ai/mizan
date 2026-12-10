@@ -1,7 +1,6 @@
 package ai.andalus.mizan.transformation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,6 +12,10 @@ import ai.andalus.mizan.math.ir.expression.SymbolExpression;
 import ai.andalus.mizan.math.ir.expression.SymbolId;
 import ai.andalus.mizan.math.ir.numeric.IntegerValue;
 import ai.andalus.mizan.math.ir.provenance.ArtifactId;\nimport ai.andalus.mizan.math.ir.provenance.ArtifactProvenance;
+import ai.andalus.mizan.math.ir.provenance.OffsetUnit;
+import ai.andalus.mizan.math.ir.provenance.SourceId;
+import ai.andalus.mizan.math.ir.provenance.SourceReference;
+import ai.andalus.mizan.math.ir.provenance.SourceSpan;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -112,8 +115,11 @@ class TransformationPipelineTest {
 
     @Test
     void propagatesArtifactLineageToDerivedOutput() {
+        var source = new SourceReference(
+                new SourceId("problem-statement"),
+                new SourceSpan(12, 18, OffsetUnit.UTF16_CODE_UNIT));
         var input = new ArtifactProvenance(
-                new ArtifactId("input-expression"), List.of(), List.of());
+                new ArtifactId("input-expression"), List.of(source), List.of());
         var request = TransformationRequest.withProvenance(
                 add(X, zero()), input, new ArtifactId("normalized-expression"));
 
@@ -123,7 +129,7 @@ class TransformationPipelineTest {
         var provenance = result.provenance().orElseThrow();
         assertEquals(new ArtifactId("normalized-expression"), provenance.artifactId());
         assertEquals(List.of(new ArtifactId("input-expression")), provenance.derivedFrom());
-        assertTrue(provenance.sources().isEmpty());
+        assertEquals(List.of(source), provenance.sources());
     }
 
     private static BinaryExpression add(MathExpression left, MathExpression right) {
