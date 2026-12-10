@@ -8,5 +8,6 @@ Design documents describe mathematical and API contracts in greater detail than 
 - [Propositions and assumptions](propositions-and-assumptions.md) — truth-bearing statements and explicit premise collections.
 - [Source provenance](source-provenance.md) — source references and artifact-level lineage contracts.
 - [Interpretation semantics](interpretation-semantics.md) — semantic analysis, scalar type inference, and diagnostics.
+- [Expression transformation](expression-transformations.md) — immutable traversal, rewrite preconditions, bounded pipelines, traces, and artifact lineage.
 
 These documents describe the initial implementation slice and its planned evolution. They are not a claim that every mathematical type or capability is already supported.
