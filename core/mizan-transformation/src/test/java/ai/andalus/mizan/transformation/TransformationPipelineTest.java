@@ -11,7 +11,8 @@ import ai.andalus.mizan.math.ir.expression.MathExpression;
 import ai.andalus.mizan.math.ir.expression.NumericLiteral;
 import ai.andalus.mizan.math.ir.expression.SymbolExpression;
 import ai.andalus.mizan.math.ir.expression.SymbolId;
-import ai.andalus.mizan.math.ir.numeric.IntegerValue;\nimport ai.andalus.mizan.math.ir.provenance.ArtifactId;\nimport ai.andalus.mizan.math.ir.provenance.ArtifactProvenance;
+import ai.andalus.mizan.math.ir.numeric.IntegerValue;
+import ai.andalus.mizan.math.ir.provenance.ArtifactId;\nimport ai.andalus.mizan.math.ir.provenance.ArtifactProvenance;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
