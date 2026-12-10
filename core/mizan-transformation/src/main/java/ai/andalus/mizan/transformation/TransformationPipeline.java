@@ -1,9 +1,11 @@
 package ai.andalus.mizan.transformation;
 
 import ai.andalus.mizan.math.ir.expression.MathExpression;
+import ai.andalus.mizan.math.ir.provenance.ArtifactProvenance;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
@@ -46,6 +48,19 @@ public final class TransformationPipeline {
         return apply(expression, context, () -> false);
     }
 
+    public TransformationResult apply(TransformationRequest request) {
+        return apply(request, RewriteContext.empty(), () -> false);
+    }
+
+    public TransformationResult apply(
+            TransformationRequest request,
+            RewriteContext context,
+            BooleanSupplier cancellationRequested) {
+        Objects.requireNonNull(request, "request");
+        return execute(request.expression(), context, cancellationRequested,
+                request.outputProvenance());
+    }
+
     /**
      * Applies the pipeline. The cancellation supplier is polled between node
      * visits and rule applications; callers may connect it to their own
@@ -55,9 +70,18 @@ public final class TransformationPipeline {
             MathExpression expression,
             RewriteContext context,
             BooleanSupplier cancellationRequested) {
+        return execute(expression, context, cancellationRequested, Optional.empty());
+    }
+
+    private TransformationResult execute(
+            MathExpression expression,
+            RewriteContext context,
+            BooleanSupplier cancellationRequested,
+            Optional<ArtifactProvenance> outputProvenance) {
         Objects.requireNonNull(expression, "expression");
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(cancellationRequested, "cancellationRequested");
+        Objects.requireNonNull(outputProvenance, "outputProvenance");
 
         TransformationExecution execution = new TransformationExecution(options.maxSteps());
         MathExpression current = expression;
@@ -83,7 +107,7 @@ public final class TransformationPipeline {
             if (next.equals(current)) {
                 current = next;
                 execution.finish(TransformationStatus.COMPLETED);
-                return execution.result(current);
+                return execution.result(current, outputProvenance);
             }
             if (!seen.add(next)) {
                 current = next;
@@ -102,6 +126,6 @@ public final class TransformationPipeline {
                     "Transformation pass limit reached before reaching a fixed point",
                     "$", null);
         }
-        return execution.result(current);
+        return execution.result(current, outputProvenance);
     }
 }
