@@ -59,7 +59,7 @@ class ExactNumericConstantFoldingRuleTest {
                 new NumericLiteral(DecimalValue.of("1")), new NumericLiteral(DecimalValue.of("3")));
         assertEquals(new NumericLiteral(DecimalValue.of("0.25")),
                 rule.rewrite(terminating, RewriteContext.empty()));
-        assertEquals(PreconditionResult.NOT_SATISFIED,
+        assertEquals(PreconditionResult.Status.NOT_SATISFIED,
                 rule.checkPreconditions(repeating, RewriteContext.empty()));
     }
 
@@ -68,9 +68,9 @@ class ExactNumericConstantFoldingRuleTest {
         MathExpression approximate = binary(BinaryOperator.ADD,
                 new NumericLiteral(new ApproximateValue(0.1)), new NumericLiteral(new ApproximateValue(0.2)));
         MathExpression divideByZero = binary(BinaryOperator.DIVIDE, integer(1), integer(0));
-        assertEquals(PreconditionResult.NOT_SATISFIED,
+        assertEquals(PreconditionResult.Status.NOT_SATISFIED,
                 rule.checkPreconditions(approximate, RewriteContext.empty()));
-        assertEquals(PreconditionResult.NOT_SATISFIED,
+        assertEquals(PreconditionResult.Status.NOT_SATISFIED,
                 rule.checkPreconditions(divideByZero, RewriteContext.empty()));
         assertFalse(rule.matches(integer(4)));
     }
@@ -80,8 +80,8 @@ class ExactNumericConstantFoldingRuleTest {
         MathExpression mixed = binary(BinaryOperator.ADD,
                 new NumericLiteral(RationalValue.of(1, 2)), new NumericLiteral(DecimalValue.of("0.5")));
         MathExpression power = binary(BinaryOperator.POWER, integer(2), integer(8));
-        assertEquals(PreconditionResult.NOT_SATISFIED, rule.checkPreconditions(mixed, RewriteContext.empty()));
-        assertEquals(PreconditionResult.NOT_SATISFIED, rule.checkPreconditions(power, RewriteContext.empty()));
+        assertEquals(PreconditionResult.Status.NOT_SATISFIED, rule.checkPreconditions(mixed, RewriteContext.empty()));
+        assertEquals(PreconditionResult.Status.NOT_SATISFIED, rule.checkPreconditions(power, RewriteContext.empty()));
     }
 
     @Test
