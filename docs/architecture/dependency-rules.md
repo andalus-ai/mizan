@@ -2,7 +2,7 @@
 
 ## Intended direction
 
-The foundational Math IR is independent. Interpretation, transformation, and verification consume its contracts. Provider integrations sit at the edges.
+The foundational Math IR is independent. Interpretation, transformation, and verification consume its contracts. Provider integrations sit at the edges. Concrete transformation rule packs are optional dependents of the generic transformation API.
 
 ```mermaid
 flowchart TD
@@ -10,7 +10,8 @@ flowchart TD
     IR[Math IR]
     INPUT[Syntax and input adapters]
     INTERP[Interpretation]
-    TRANS[Transformation]
+    TRANS[Transformation API]
+    RULES[Optional arithmetic rules]
     VERIFY[Verification contracts and orchestration]
     LEAN[MizanLean]
     ALJABR[Aljabr adapter]
@@ -21,6 +22,7 @@ flowchart TD
     INPUT --> IR
     INTERP --> IR
     TRANS --> IR
+    RULES --> TRANS
     VERIFY --> IR
     LEAN --> VERIFY
     LEAN --> IR
@@ -39,6 +41,7 @@ The diagram is logical: exact Gradle edges must follow the public contracts and 
 - Math IR -> LaTeX parser or renderer.
 - Aljabr -> Mizan.
 - Foundational modules -> optional provider implementations.
+- Generic transformation API -> concrete arithmetic rule packs.
 
 ## Dependency review checklist
 
