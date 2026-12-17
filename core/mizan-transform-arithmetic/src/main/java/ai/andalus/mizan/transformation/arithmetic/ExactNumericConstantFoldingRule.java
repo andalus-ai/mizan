@@ -42,9 +42,10 @@ public final class ExactNumericConstantFoldingRule implements RewriteRule {
 
     @Override
     public MathExpression rewrite(MathExpression expression, RewriteContext context) {
-        if (!(expression instanceof BinaryExpression binary)) {
-            throw new IllegalArgumentException("expression must be a supported binary expression");
+        if (!matches(expression)) {
+            throw new IllegalArgumentException("expression must be a binary operation over numeric literals");
         }
+        BinaryExpression binary = (BinaryExpression) expression;
         NumericValue result = fold(binary).orElseThrow(
                 () -> new IllegalStateException("exact numeric fold precondition was not satisfied"));
         return new NumericLiteral(result);
