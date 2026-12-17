@@ -8,3 +8,6 @@ project(":core:mizan-interpretation").projectDir = file("core/mizan-interpretati
 
 include(":core:mizan-transformation")
 project(":core:mizan-transformation").projectDir = file("core/mizan-transformation")
+
+include(":core:mizan-transform-arithmetic")
+project(":core:mizan-transform-arithmetic").projectDir = file("core/mizan-transform-arithmetic")
