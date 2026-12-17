@@ -6,6 +6,7 @@
 - **Transformer:** immutable structural transformation.
 - **Rewrite rule:** one mathematical rewrite with explicit applicability and preconditions.
 - **Pipeline:** bounded orchestration of transformations and trace collection.
+- **Rule pack:** optional collection of concrete rules, layered on top of the generic transformation API.
 
 Do not combine parsing, type checking, simplification, formalization, and numerical evaluation in one processor.
 
@@ -33,12 +34,12 @@ A transformation pipeline should support:
 
 The initial implementation should favor simple, explicit contracts over a generalized rewrite framework.
 
-
 ## Initial implementation
 
-The `:core:mizan-transformation` module provides the initial expression visitor,
-immutable transformer, three-valued rewrite preconditions, deterministic
-post-order pipeline, pass/step budgets, cancellation, cycle detection, traces,
-and optional artifact-level provenance propagation. It intentionally ships no
-built-in algebraic rewrite rules. See [Expression Transformation design](../design/expression-transformations.md)
-for the executable contracts and current limits.
+The `:core:mizan-transformation` module provides the generic expression visitor, immutable transformer, three-valued rewrite preconditions, deterministic post-order pipeline, pass/step budgets, cancellation, cycle detection, traces, and optional artifact-level provenance propagation.
+
+The optional `:core:mizan-transform-arithmetic` module currently provides exact literal folding for integer/rational arithmetic and supported decimal operations. It deliberately excludes approximate arithmetic, symbolic identities, rational/decimal mixing, non-terminating decimal quotients, and power. Unsupported cases remain unchanged. See [Exact numeric constant folding](../design/exact-numeric-constant-folding.md) for the precise contract.
+
+## Future rule design
+
+Add symbolic identities only after Math IR and semantic analysis can establish the necessary scalar type, domain, and operator semantics. In particular, do not assume that an arbitrary binary operation is commutative or that floating-point reassociation preserves results.
