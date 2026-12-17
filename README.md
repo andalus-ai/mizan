@@ -23,7 +23,7 @@ Mizan connects mathematical representations and reasoning workflows with numeric
 
 ## Status
 
-Mizan is in its initial implementation phase. The Math IR module establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, immutable symbol contexts, propositions, assumption sets, and artifact-level source provenance. The separate Interpretation module provides initial symbol resolution, scalar type inference, predicate/function signature checks, and semantic diagnostics. The Transformation module provides reusable expression visitors, immutable transformers, explicit rewrite preconditions, bounded deterministic pipelines, traces, and artifact-level lineage propagation. Parsers and integrations are being developed incrementally.
+Mizan is in its initial implementation phase. Math IR establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, immutable symbol contexts, propositions, assumption sets, and artifact-level source provenance. Interpretation provides initial symbol resolution, scalar type inference, signature checks, and semantic diagnostics. Transformation provides reusable visitors, immutable transformers, explicit rewrite preconditions, bounded deterministic pipelines, traces, and artifact-level lineage propagation. The optional arithmetic-rules module currently adds exact literal folding for integer, rational, and supported decimal operations; it deliberately excludes approximate arithmetic and unsupported exact results. Parsers and external integrations are being developed incrementally.
 
 ## Documentation
 
@@ -34,6 +34,7 @@ Mizan is in its initial implementation phase. The Math IR module establishes imm
 - [MizanLean architecture](docs/architecture/mizan-lean.md)
 - [Math IR v1](docs/design/math-ir-v1.md)
 - [Numeric semantics](docs/design/numeric-semantics.md)
+- [Exact numeric constant folding](docs/design/exact-numeric-constant-folding.md)
 - [Source provenance](docs/design/source-provenance.md)
 - [Interpretation semantics](docs/design/interpretation-semantics.md)
 - [JDK policy](docs/development/jdk-policy.md)
