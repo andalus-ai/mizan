@@ -32,9 +32,12 @@ public final class ExactNumericConstantFoldingRule implements RewriteRule {
 
     @Override
     public PreconditionResult checkPreconditions(MathExpression expression, RewriteContext context) {
-        if (!matches(expression)) return PreconditionResult.NOT_SATISFIED;
+        if (!matches(expression)) {
+            return PreconditionResult.notSatisfied("Expression is not a binary operation over numeric literals");
+        }
         return fold((BinaryExpression) expression).isPresent()
-                ? PreconditionResult.SATISFIED : PreconditionResult.NOT_SATISFIED;
+                ? PreconditionResult.satisfied("Operation has a supported exact numeric result")
+                : PreconditionResult.notSatisfied("Operation has no supported exact result in the current numeric representation");
     }
 
     @Override
