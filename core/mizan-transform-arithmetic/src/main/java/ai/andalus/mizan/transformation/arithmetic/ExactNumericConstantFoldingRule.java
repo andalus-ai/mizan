@@ -52,7 +52,8 @@ public final class ExactNumericConstantFoldingRule implements RewriteRule {
         NumericValue right = ((NumericLiteral) expression.right()).value();
         if (left instanceof ApproximateValue || right instanceof ApproximateValue) return Optional.empty();
 
-        if (isDecimalFamily(left) && isDecimalFamily(right)) {
+        if (left instanceof DecimalValue || right instanceof DecimalValue) {
+            if (!isDecimalFamily(left) || !isDecimalFamily(right)) return Optional.empty();
             return foldDecimals(expression.operator(), asDecimal(left), asDecimal(right));
         }
         if (isRationalFamily(left) && isRationalFamily(right)) {
