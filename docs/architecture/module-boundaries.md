@@ -28,6 +28,8 @@ The `:core:mizan-interpretation` Gradle module depends on Math IR and owns synta
 
 The `:core:mizan-transformation` Gradle module depends only on Math IR. It owns read-only expression visitors, immutable structural transformers, rewrite-rule contracts, bounded rewrite pipelines, transformation traces, diagnostics, and artifact-level provenance propagation. It must not depend on Interpretation or optional providers.
 
+The optional `:core:mizan-transform-arithmetic` module depends on the generic transformation module and contributes concrete exact-arithmetic rewrite rules. This keeps policy-bearing algebraic rules out of the generic pipeline and lets consumers omit them when they do not need them.
+
 ## Verification
 
 Owns provider-neutral verification requests/results, orchestration, and proof-artifact metadata. It does not implement a proof kernel.
