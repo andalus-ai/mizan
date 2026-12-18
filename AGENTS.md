@@ -30,31 +30,42 @@ A one-stop mathematical ecosystem must not become a monolith.
 ## Module ownership
 
 ### Math IR
+
 Owns mathematical expressions, numeric semantics, mathematical types, domains, symbols, assumptions, propositions, and engine-neutral serialization contracts.
 
 Math IR must not depend on MizanLean, Aljabr, Lean internals, CAS implementations, LaTeX parser implementations, rendering frameworks, or AI providers.
 
 ### Interpretation
+
 Owns parsing workflows, symbol resolution, semantic analysis, type checking, and domain/assumption analysis. It must distinguish syntactic validity from semantic validity.
 
 ### Transformation
-Owns visitors, immutable transformers, rewrite rules, normalization pipelines, diagnostics, and transformation traces. It must not silently apply rules whose preconditions are not established.
+
+Owns visitors, immutable transformers, rewrite rules, normalization pipelines, diagnostics, and transformation traces. It must not silently apply rules whose preconditions are not established. The generic transformation module must not depend on concrete algebraic rule packs.
+
+### Arithmetic transformation rules
+
+The optional arithmetic rule module owns concrete exact numeric literal folds and depends on the generic transformation API. Keep it independently selectable. Do not move arithmetic policy into Math IR or the generic pipeline.
 
 ### Verification
+
 Owns verification contracts, requests, results, orchestration, and proof-artifact metadata. It must not implement or replace a theorem prover's trusted kernel.
 
 ### MizanLean
+
 Owns Java-to-Lean interoperability, toolchain discovery/configuration, process lifecycle, Lean source submission, diagnostics, and optional Lake integration. It must use the actual Lean environment for proof checking; it must not reimplement Lean's kernel or duplicate Mathlib.
 
 MizanLean should be independently usable by Java applications without requiring Mizan's interpretation layer.
 
 ### Integrations
+
 Aljabr, CAS, rendering, OCR, and other providers are optional integrations behind stable Java contracts. Do not make them mandatory dependencies of Math IR.
 
 ## Dependency rules
 
 - Math IR is foundational.
 - Interpretation and transformation consume Math IR.
+- Arithmetic rule packs consume the generic transformation API.
 - Verification consumes Math IR and verification contracts.
 - MizanLean integrates with verification contracts and Lean-specific tooling.
 - Aljabr and CAS adapters exchange Math IR through explicit contracts.
@@ -100,7 +111,9 @@ Never silently assume that a variable is real, a denominator is nonzero, a matri
 
 Keep visitor, transformer, rewrite-rule, and pipeline responsibilities separate.
 
-Transformations should preserve unchanged nodes where practical, retain artifact-level provenance, report diagnostics, respect preconditions, support bounded execution, and detect cycles or repeated states. Provide deterministic trace information. A rewrite rule may run only when its preconditions are explicitly satisfied; unknown preconditions must not authorize a rewrite. Keep visitors, structural transformers, rewrite rules, and pipeline orchestration as separate contracts. The initial expression pipeline is deterministic and post-order, with caller-configurable pass/step limits and cancellation. Do not add default algebraic rules without separately specified mathematical domains and tests.
+Transformations should preserve unchanged nodes where practical, retain artifact-level provenance, report diagnostics, respect preconditions, support bounded execution, and detect cycles or repeated states. Provide deterministic trace information. A rewrite rule may run only when its preconditions are explicitly satisfied; unknown preconditions must not authorize a rewrite. Keep visitors, structural transformers, rewrite rules, and pipeline orchestration as separate contracts. The initial expression pipeline is deterministic and post-order, with caller-configurable pass/step limits and cancellation.
+
+Concrete rules must document their mathematical scope and use exact arithmetic only when the result representation preserves exactness. Approximate values must not enter exact folds. Unsupported exact results, such as non-terminating decimal quotients in a finite decimal representation, must remain unchanged rather than being rounded silently. Do not add symbolic identities or commutative/reassociation rules without explicit domain/type semantics and equivalence tests.
 
 ## API and implementation conventions
 
