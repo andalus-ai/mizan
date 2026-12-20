@@ -31,12 +31,11 @@ public record VerificationResult(
         if (status != VerificationStatus.PROVED && proofArtifact.isPresent()) {
             throw new IllegalArgumentException("proof artifact is only valid for PROVED results");
         }
-        proofArtifact.ifPresent(artifact -> {
-            if (!providerId.equals(artifact.providerId())) {
-                throw new IllegalArgumentException(
-                        "proof artifact provider must match result provider");
-            }
-        });
+        if (proofArtifact.isPresent()
+                && !providerId.equals(proofArtifact.orElseThrow().providerId())) {
+            throw new IllegalArgumentException(
+                    "proof artifact provider must match result provider");
+        }
     }
 
     private static String requireText(String value, String name) {
