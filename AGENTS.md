@@ -51,13 +51,15 @@ The optional arithmetic rule module owns concrete exact numeric literal folds an
 
 ### Verification
 
-Owns verification contracts, requests, results, orchestration, and proof-artifact metadata. It must not implement or replace a theorem prover's trusted kernel.
+The `:core:mizan-verification` module owns provider-neutral verification requests, result/status contracts, diagnostics, a provider SPI, and proof-artifact metadata. It depends on Math IR only. It does not generate Lean source, execute provers, provide a provider registry, or implement a trusted proof kernel.
+
+A provider may report `PROVED` only after its trusted checking mechanism accepts the proof and the returned artifact is bound to the exact proposition and assumptions in the request. `NOT_PROVED` is not equivalent to false or refuted. Keep inconclusive, unsupported, failed, and cancelled outcomes distinct. Do not treat assumptions as proven theorems.
 
 ### MizanLean
 
 Owns Java-to-Lean interoperability, toolchain discovery/configuration, process lifecycle, Lean source submission, diagnostics, and optional Lake integration. It must use the actual Lean environment for proof checking; it must not reimplement Lean's kernel or duplicate Mathlib.
 
-MizanLean should be independently usable by Java applications without requiring Mizan's interpretation layer.
+MizanLean should be independently usable by Java applications without requiring Mizan's interpretation layer. Its future adapter should implement the provider-neutral verification SPI without leaking Lean-specific types into the verification API.
 
 ### Integrations
 
@@ -116,6 +118,10 @@ Keep visitor, transformer, rewrite-rule, and pipeline responsibilities separate.
 Transformations should preserve unchanged nodes where practical, retain artifact-level provenance, report diagnostics, respect preconditions, support bounded execution, and detect cycles or repeated states. Provide deterministic trace information. A rewrite rule may run only when its preconditions are explicitly satisfied; unknown preconditions must not authorize a rewrite. Keep visitors, structural transformers, rewrite rules, and pipeline orchestration as separate contracts. The initial expression pipeline is deterministic and post-order, with caller-configurable pass/step limits and cancellation.
 
 Concrete rules must document their mathematical scope and use exact arithmetic only when the result representation preserves exactness. Approximate values must not enter exact folds. Unsupported exact results, such as non-terminating decimal quotients in a finite decimal representation, must remain unchanged rather than being rounded silently. Do not add symbolic identities or commutative/reassociation rules without explicit domain/type semantics and equivalence tests.
+
+## Verification correctness
+
+A verification result is meaningful only with its provider identity, exact goal, assumptions, and reproducibility context. Retain the proof artifact and toolchain metadata where available. The artifact payload is provider-defined and is not, by itself, a replacement for the provider's trusted checker. A successful proof validates the formal proposition under formal assumptions; it does not validate the correctness of upstream OCR, parsing, or AI interpretation. Do not describe `NOT_PROVED` as a counterexample or refutation.
 
 ## API and implementation conventions
 

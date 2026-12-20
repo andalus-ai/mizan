@@ -12,8 +12,8 @@ flowchart TD
     INTERP[Interpretation]
     TRANS[Transformation API]
     RULES[Optional arithmetic rules]
-    VERIFY[Verification contracts and orchestration]
-    LEAN[MizanLean]
+    VERIFY[Provider-neutral verification API]
+    LEAN[MizanLean provider adapter]
     ALJABR[Aljabr adapter]
     CAS[CAS adapters]
     RENDER[Rendering adapters]
@@ -31,7 +31,7 @@ flowchart TD
     RENDER --> IR
 ```
 
-The diagram is logical: exact Gradle edges must follow the public contracts and implementation needs.
+The diagram is logical: exact Gradle edges must follow the public contracts and implementation needs. MizanLean's future provider adapter may depend on the verification API; the verification API must never depend on MizanLean.
 
 ## Forbidden dependencies
 
@@ -42,6 +42,7 @@ The diagram is logical: exact Gradle edges must follow the public contracts and 
 - Aljabr -> Mizan.
 - Foundational modules -> optional provider implementations.
 - Generic transformation API -> concrete arithmetic rule packs.
+- Verification API -> MizanLean, Lean internals, or any specific prover implementation.
 
 ## Dependency review checklist
 
