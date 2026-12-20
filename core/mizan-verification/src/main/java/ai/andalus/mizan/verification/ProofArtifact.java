@@ -13,8 +13,8 @@ import java.util.Optional;
  * <p>The payload is provider-defined (for example, the exact Lean source
  * submitted to Lean). Possessing this artifact alone does not independently
  * establish validity; the verification result records which provider checked
- * it. Consumers should retain the proposition and assumptions alongside the
- * payload.</p>
+ * it. The result also checks that the artifact retains the exact requested
+ * proposition and assumptions.</p>
  */
 public record ProofArtifact(
         ArtifactId artifactId,
@@ -31,7 +31,7 @@ public record ProofArtifact(
         Objects.requireNonNull(proposition, "proposition");
         Objects.requireNonNull(assumptions, "assumptions");
         mediaType = requireText(mediaType, "mediaType");
-        Objects.requireNonNull(content, "content");
+        content = requireText(content, "content");
         providerId = requireText(providerId, "providerId");
         toolchainVersion = Objects.requireNonNull(toolchainVersion, "toolchainVersion");
         toolchainVersion.ifPresent(value -> requireText(value, "toolchainVersion"));
