@@ -32,7 +32,13 @@ The optional `:core:mizan-transform-arithmetic` module depends on the generic tr
 
 ## Verification
 
-Owns provider-neutral verification requests/results, orchestration, and proof-artifact metadata. It does not implement a proof kernel.
+The `:core:mizan-verification` Gradle module depends only on Math IR. It owns:
+- Provider-neutral verification requests with explicit assumptions and optional timeout/provenance.
+- Provider SPI and stable provider identity.
+- Distinct verification outcomes and provider-neutral diagnostics.
+- Proof-artifact metadata and retained proposition/assumption binding.
+
+It intentionally does not include a provider registry, scheduling/orchestration, Lean formalization, process execution, or a trusted proof kernel. Those responsibilities belong in application composition and provider integrations such as MizanLean.
 
 ## MizanLean
 
