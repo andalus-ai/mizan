@@ -11,8 +11,8 @@ The initial implementation lives in `:core:mizan-verification` and depends only 
 - `VerificationRequest` contains one goal proposition, an explicit immutable `AssumptionSet`, optional artifact provenance, and an optional positive timeout.
 - Assumptions are premises supplied to a verification attempt. They are not certified by inclusion in the request.
 - `VerificationProvider` exposes a stable provider ID and accepts one request.
-- `VerificationResult` records the provider, outcome, diagnostics, elapsed time, and optional summary.
-- `ProofArtifact` retains the exact proposition and assumptions together with provider payload, media type, provider ID, optional toolchain version, and optional provenance.
+- `VerificationResult` retains the exact request alongside the provider, outcome, diagnostics, elapsed time, and optional summary.
+- `ProofArtifact` retains the exact proposition and assumptions together with provider payload, media type, provider ID, optional toolchain version, and optional provenance. A `PROVED` result validates that its artifact's proposition and assumption declarations match the retained request.
 
 ## Outcome semantics
 
@@ -30,7 +30,7 @@ A counterexample/refutation is intentionally not represented by `NOT_PROVED`. It
 ## Trust and correctness boundaries
 
 1. A provider may return `PROVED` only after its trusted proof-checking mechanism accepts the proof.
-2. The proof artifact must be bound by the provider to the exact proposition and assumptions in the request. The core currently retains those values in the artifact but does not invent a canonical proposition fingerprint; canonical serialization and fingerprinting require a separate design.
+2. The result retains the original request, and the core checks structural equality between its proposition/assumptions and those retained by the proof artifact. The provider must additionally ensure that the payload it submits/checks is the payload represented by that artifact. The core does not invent a canonical proposition fingerprint; canonical serialization and fingerprinting require a separate design.
 3. The artifact payload is provider-defined. For Lean, it may be the exact submitted Lean source plus toolchain metadata; it is not a replacement for Lean's kernel.
 4. A successful proof establishes the formal proposition under the supplied formal assumptions. It does not establish that an upstream parser, OCR system, AI model, or human correctly interpreted the original input.
 5. A provider's result is an auditable claim by that provider. Consumers remain responsible for deciding which providers and toolchains they trust.
