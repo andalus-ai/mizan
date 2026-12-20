@@ -8,7 +8,7 @@ Mizan connects mathematical representations and reasoning workflows with numeric
 
 - **Math IR** — an engine-neutral representation of mathematical expressions, types, domains, assumptions, propositions, and provenance.
 - **Interpretation** — parsing, semantic analysis, symbol resolution, and mathematical formalization.
-- **Transformation** — expression traversal, normalization, and mathematically justified rewrite rules.
+- **Transformation** — expression and proposition traversal, immutable structural transformation, and mathematically justified rewrite rules.
 - **MizanLean** — Java interoperability with Lean 4 for formalization workflows and proof checking.
 - **Integrations** — optional providers such as Aljabr, computer algebra systems, and mathematical renderers.
 
@@ -23,14 +23,14 @@ Mizan connects mathematical representations and reasoning workflows with numeric
 
 ## Status
 
-Mizan is in its initial implementation phase. Math IR establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, immutable symbol contexts, propositions, assumption sets, and artifact-level source provenance. Interpretation provides initial symbol resolution, scalar type inference, signature checks, and semantic diagnostics. Transformation provides reusable visitors, immutable transformers, explicit rewrite preconditions, bounded deterministic pipelines, traces, and artifact-level lineage propagation. The optional arithmetic-rules module currently adds exact literal folding for integer, rational, and supported decimal operations; it deliberately excludes approximate arithmetic and unsupported exact results. Parsers and external integrations are being developed incrementally.
+Mizan is in its initial implementation phase. Math IR establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, immutable symbol contexts, propositions, assumption sets, and artifact-level source provenance. Interpretation provides initial symbol resolution, scalar type inference, signature checks, and semantic diagnostics. Transformation provides reusable expression and proposition visitors/transformers, explicit expression rewrite preconditions, bounded deterministic expression pipelines, traces, and artifact-level lineage propagation. The optional arithmetic-rules module provides exact literal folding for integer, rational, and supported decimal operations; it deliberately excludes approximate arithmetic and unsupported exact results. Parsers and external integrations are being developed incrementally.
 
 ## Documentation
 
 - [Architecture overview](docs/architecture/overview.md)
 - [Module boundaries](docs/architecture/module-boundaries.md)
 - [Dependency rules](docs/architecture/dependency-rules.md)
-- [Expression transformation architecture](docs/architecture/expression-transformations.md)
+- [Expression and proposition transformation architecture](docs/architecture/expression-transformations.md)
 - [MizanLean architecture](docs/architecture/mizan-lean.md)
 - [Math IR v1](docs/design/math-ir-v1.md)
 - [Numeric semantics](docs/design/numeric-semantics.md)

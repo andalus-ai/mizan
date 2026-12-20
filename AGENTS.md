@@ -43,6 +43,8 @@ Owns parsing workflows, symbol resolution, semantic analysis, type checking, and
 
 Owns visitors, immutable transformers, rewrite rules, normalization pipelines, diagnostics, and transformation traces. It must not silently apply rules whose preconditions are not established. The generic transformation module must not depend on concrete algebraic rule packs.
 
+Proposition traversal is separate from expression traversal. Proposition transformers recurse through logical operands and delegate embedded expression transformations through an explicit hook. Structural proposition transformation must not be described as truth evaluation, logical equivalence checking, theorem proving, or proof construction. Do not add a separate proposition rewrite pipeline until concrete rules and appropriate correctness/trace semantics justify it.
+
 ### Arithmetic transformation rules
 
 The optional arithmetic rule module owns concrete exact numeric literal folds and depends on the generic transformation API. Keep it independently selectable. Do not move arithmetic policy into Math IR or the generic pipeline.
