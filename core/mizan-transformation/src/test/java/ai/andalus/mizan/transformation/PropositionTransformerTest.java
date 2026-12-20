@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import ai.andalus.mizan.math.ir.expression.BinaryExpression;
-import ai.andalus.mizan.math.ir.expression.BinaryOperator;
 import ai.andalus.mizan.math.ir.expression.MathExpression;
 import ai.andalus.mizan.math.ir.expression.NumericLiteral;
 import ai.andalus.mizan.math.ir.expression.SymbolExpression;
@@ -13,7 +11,6 @@ import ai.andalus.mizan.math.ir.expression.SymbolId;
 import ai.andalus.mizan.math.ir.numeric.IntegerValue;
 import ai.andalus.mizan.math.ir.proposition.ComparisonOperator;
 import ai.andalus.mizan.math.ir.proposition.ComparisonProposition;
-import ai.andalus.mizan.math.ir.proposition.LogicalOperator;
 import ai.andalus.mizan.math.ir.proposition.LogicalProposition;
 import ai.andalus.mizan.math.ir.proposition.PredicateProposition;
 import ai.andalus.mizan.math.ir.proposition.Proposition;
