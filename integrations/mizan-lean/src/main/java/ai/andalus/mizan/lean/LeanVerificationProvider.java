@@ -164,7 +164,7 @@ public final class LeanVerificationProvider implements VerificationProvider {
             String endMarker) {
         return source.source()
                 + System.lineSeparator()
-                + "#eval IO.println \\"" + startMarker + "\\""
+                + "#eval IO.println \"" + startMarker + "\""
                 + System.lineSeparator()
                 + "#print axioms "
                 + source.theoremName()
