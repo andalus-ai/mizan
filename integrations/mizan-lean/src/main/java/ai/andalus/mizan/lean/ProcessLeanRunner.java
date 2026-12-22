@@ -79,15 +79,19 @@ final class ProcessLeanRunner implements LeanProcessRunner {
             byte[] buffer = new byte[8192];
             int read;
             int remaining = MAX_RETAINED_OUTPUT_BYTES;
+            boolean truncated = false;
             while ((read = input.read(buffer)) != -1) {
                 int keep = Math.min(read, remaining);
                 if (keep > 0) {
                     retained.write(buffer, 0, keep);
                     remaining -= keep;
                 }
+                if (keep < read) {
+                    truncated = true;
+                }
             }
             String value = retained.toString(StandardCharsets.UTF_8);
-            if (remaining == 0) {
+            if (truncated) {
                 return value + System.lineSeparator() + "[Lean output truncated after 1 MiB]";
             }
             return value;
