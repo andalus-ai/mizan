@@ -9,7 +9,7 @@ import ai.andalus.mizan.verification.VerificationStatus;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Optional;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 class LeanVerificationProviderTest {
@@ -32,6 +32,17 @@ class LeanVerificationProviderTest {
                 runner);
     }
 
+    private static String axiomOutput(String source, String report) {
+        var start = Pattern.compile("MIZAN_AXIOMS_START_[0-9a-f]+").matcher(source);
+        var end = Pattern.compile("MIZAN_AXIOMS_END_[0-9a-f]+").matcher(source);
+        if (!start.find() || !end.find()) {
+            throw new AssertionError("Provider did not append axiom report markers");
+        }
+        return start.group() + System.lineSeparator()
+                + report + System.lineSeparator()
+                + end.group() + System.lineSeparator();
+    }
+
     @Test
     void acceptedProofProducesArtifactBoundToRequest() {
         var provider = provider(
@@ -39,8 +50,8 @@ class LeanVerificationProviderTest {
                     assertTrue(source.contains("#print axioms goal"));
                     assertTrue(timeout.equals(Duration.ofSeconds(30)));
                     return new LeanProcessResult(
-                            0, "axioms: [propext, Classical.choice]", false,
-                            Duration.ofMillis(10));
+                            0, axiomOutput(source, "axioms: [propext, Classical.choice]"),
+                            false, Duration.ofMillis(10));
                 },
                 formalizer());
 
@@ -60,7 +71,9 @@ class LeanVerificationProviderTest {
     void theoremWithoutAxiomsIsAccepted() {
         var provider = provider(
                 (executable, source, timeout) ->
-                        new LeanProcessResult(0, "axioms: []", false, Duration.ZERO),
+                        new LeanProcessResult(
+                                0, axiomOutput(source, "axioms: []"),
+                                false, Duration.ZERO),
                 formalizer());
 
         assertEquals(VerificationStatus.PROVED, provider.verify(REQUEST).status());
@@ -70,7 +83,8 @@ class LeanVerificationProviderTest {
     void unapprovedAxiomDoesNotProduceProvedResult() {
         var provider = provider(
                 (executable, source, timeout) ->
-                        new LeanProcessResult(0, "axioms: [propext, User.assumption]",
+                        new LeanProcessResult(
+                                0, axiomOutput(source, "axioms: [propext, User.assumption]"),
                                 false, Duration.ZERO),
                 formalizer());
 
@@ -86,8 +100,23 @@ class LeanVerificationProviderTest {
     void sorryAxiomIsRejectedByDefaultTrustPolicy() {
         var provider = provider(
                 (executable, source, timeout) ->
-                        new LeanProcessResult(0, "axioms: [sorryAx]",
+                        new LeanProcessResult(
+                                0, axiomOutput(source, "axioms: [sorryAx]"),
                                 false, Duration.ZERO),
+                formalizer());
+
+        assertEquals(VerificationStatus.NOT_PROVED, provider.verify(REQUEST).status());
+    }
+
+    @Test
+    void sourceCannotSpoofAxiomReportBeforeTheAppendedInspectionBlock() {
+        var provider = provider(
+                (executable, source, timeout) -> new LeanProcessResult(
+                        0,
+                        "axioms: []" + System.lineSeparator()
+                                + axiomOutput(source, "axioms: [sorryAx]"),
+                        false,
+                        Duration.ZERO),
                 formalizer());
 
         assertEquals(VerificationStatus.NOT_PROVED, provider.verify(REQUEST).status());
@@ -154,7 +183,9 @@ class LeanVerificationProviderTest {
     void providerIdentityIsStable() {
         assertEquals("lean4", provider(
                 (executable, source, timeout) ->
-                        new LeanProcessResult(0, "axioms: []", false, Duration.ZERO),
+                        new LeanProcessResult(
+                                0, axiomOutput(source, "axioms: []"),
+                                false, Duration.ZERO),
                 formalizer()).providerId());
     }
 }
