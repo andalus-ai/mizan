@@ -27,6 +27,9 @@ public record LeanToolchain(
         if (executable.toString().isBlank()) {
             throw new IllegalArgumentException("executable must not be blank");
         }
+        if (!executable.isAbsolute() && executable.getNameCount() > 1) {
+            executable = executable.toAbsolutePath().normalize();
+        }
         Objects.requireNonNull(defaultTimeout, "defaultTimeout");
         if (defaultTimeout.isZero() || defaultTimeout.isNegative()) {
             throw new IllegalArgumentException("defaultTimeout must be positive");
