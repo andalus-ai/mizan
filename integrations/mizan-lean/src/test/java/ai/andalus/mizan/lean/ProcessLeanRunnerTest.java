@@ -32,4 +32,23 @@ class ProcessLeanRunnerTest {
             Files.deleteIfExists(executable);
         }
     }
+
+    @Test
+    void terminatesExecutableWhenTimeoutExpires() throws Exception {
+        Assumptions.assumeFalse(System.getProperty("os.name").toLowerCase().contains("win"));
+
+        Path executable = Files.createTempFile("fake-lean-slow", ".sh");
+        try {
+            Files.writeString(executable, "#!/bin/sh\nsleep 5\nprintf 'axioms: []\\n'\n");
+            assertTrue(executable.toFile().setExecutable(true));
+
+            var result = new ProcessLeanRunner().run(
+                    executable, "theorem goal : True := by trivial",
+                    Duration.ofMillis(50));
+
+            assertTrue(result.timedOut());
+        } finally {
+            Files.deleteIfExists(executable);
+        }
+    }
 }
