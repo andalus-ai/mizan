@@ -59,7 +59,7 @@ A provider may report `PROVED` only after its trusted checking mechanism accepts
 
 Owns Java-to-Lean interoperability, toolchain discovery/configuration, process lifecycle, Lean source submission, diagnostics, and optional Lake integration. It must use the actual Lean environment for proof checking; it must not reimplement Lean's kernel or duplicate Mathlib.
 
-MizanLean should be independently usable by Java applications without requiring Mizan's interpretation layer. Its future adapter should implement the provider-neutral verification SPI without leaking Lean-specific types into the verification API.
+The optional `:integrations:mizan-lean` module implements the provider-neutral verification SPI without leaking Lean-specific types into the core API. It accepts a caller-supplied `LeanSourceFormalizer`; do not imply that it can automatically prove arbitrary Math IR propositions. The formalizer is a trusted boundary and must reject unsupported or ambiguous constructs.
 
 ### Integrations
 
@@ -123,6 +123,8 @@ Concrete rules must document their mathematical scope and use exact arithmetic o
 
 A verification result is meaningful only with its provider identity, exact goal, assumptions, and reproducibility context. Retain the proof artifact and toolchain metadata where available. The artifact payload is provider-defined and is not, by itself, a replacement for the provider's trusted checker. A successful proof validates the formal proposition under formal assumptions; it does not validate the correctness of upstream OCR, parsing, or AI interpretation. Do not describe `NOT_PROVED` as a counterexample or refutation.
 
+The MizanLean adapter may return `PROVED` only after Lean exits successfully, the theorem's axiom report is parsed, and every reported axiom is allowlisted. Missing or unrecognized axiom reports must fail closed as `INCONCLUSIVE`. The default trust allowlist is `propext`, `Classical.choice`, and `Quot.sound`; do not silently add project axioms or `sorryAx`.
+
 ## API and implementation conventions
 
 Public APIs should have clear contracts, meaningful domain types, predictable lifecycle and failure behavior, useful diagnostics, and no unnecessary provider leakage.
@@ -147,9 +149,9 @@ Cover edge cases, assumptions, exact values, and invalid operations. Compilation
 
 ## MizanLean process safety
 
-Treat Lean project execution as execution of external code. Use explicit timeouts, cancellation and cleanup, controlled working directories, configurable resource limits where available, clear diagnostics, safe temporary-file handling, and explicit toolchain selection.
+Treat Lean project execution as execution of external code. Use explicit timeouts, cancellation and cleanup, controlled working directories, configurable resource limits where available, clear diagnostics, safe temporary-file handling, and explicit toolchain selection. The current process runner is not an OS sandbox; Lean source, imports, macros, and elaborators can execute code. Do not execute untrusted downloaded projects without external isolation and authorization.
 
-Do not silently install or change toolchains. Do not execute untrusted downloaded projects without appropriate isolation and authorization.
+Invoke Lean without a shell, retain bounded process output, terminate descendant processes on timeout, and clean temporary workspaces. Keep the formalizer separate from the process runner. A formalizer must reject unsupported Math IR constructs rather than guess semantics.
 
 ## Documentation
 
