@@ -62,6 +62,12 @@ public final class LeanVerificationProvider implements VerificationProvider {
         final LeanSource leanSource;
         try {
             leanSource = formalizer.formalize(request);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            return result(request, VerificationStatus.CANCELLED, Optional.empty(),
+                    List.of(diagnostic(VerificationDiagnosticSeverity.WARNING,
+                            "LEAN_FORMALIZATION_INTERRUPTED", "Lean formalization was interrupted.")),
+                    Optional.empty(), elapsed(started));
         } catch (UnsupportedOperationException exception) {
             return result(request, VerificationStatus.UNSUPPORTED, Optional.empty(),
                     List.of(diagnostic(VerificationDiagnosticSeverity.WARNING,
