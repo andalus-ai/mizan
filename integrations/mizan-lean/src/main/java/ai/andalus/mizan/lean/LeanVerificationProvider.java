@@ -75,7 +75,10 @@ public final class LeanVerificationProvider implements VerificationProvider {
                     Optional.of(message(exception)), elapsed(started));
         }
 
-        String checkedSource = withAxiomInspection(leanSource);
+        String marker = UUID.randomUUID().toString().replace("-", "");
+        String startMarker = "MIZAN_AXIOMS_START_" + marker;
+        String endMarker = "MIZAN_AXIOMS_END_" + marker;
+        String checkedSource = withAxiomInspection(leanSource, startMarker, endMarker);
         Duration timeout = request.timeout().orElse(toolchain.defaultTimeout());
 
         final LeanProcessResult processResult;
@@ -109,7 +112,7 @@ public final class LeanVerificationProvider implements VerificationProvider {
                     nonBlank(processResult.output()), elapsed(started));
         }
 
-        var axioms = parseAxioms(processResult.output());
+        var axioms = parseAxioms(processResult.output(), startMarker, endMarker);
         if (axioms.isEmpty()) {
             return result(request, VerificationStatus.INCONCLUSIVE, Optional.empty(),
                     List.of(diagnostic(VerificationDiagnosticSeverity.WARNING,
@@ -155,16 +158,36 @@ public final class LeanVerificationProvider implements VerificationProvider {
                 request, PROVIDER_ID, status, artifact, diagnostics, summary, elapsed);
     }
 
-    private static String withAxiomInspection(LeanSource source) {
+    private static String withAxiomInspection(
+            LeanSource source,
+            String startMarker,
+            String endMarker) {
         return source.source()
+                + System.lineSeparator()
+                + "#eval IO.println \\"" + startMarker + "\\""
                 + System.lineSeparator()
                 + "#print axioms "
                 + source.theoremName()
+                + System.lineSeparator()
+                + "#eval IO.println \\"" + endMarker + "\\""
                 + System.lineSeparator();
     }
 
-    private static Optional<List<String>> parseAxioms(String output) {
-        var matcher = AXIOMS.matcher(output);
+    private static Optional<List<String>> parseAxioms(
+            String output,
+            String startMarker,
+            String endMarker) {
+        int start = output.lastIndexOf(startMarker);
+        if (start < 0) {
+            return Optional.empty();
+        }
+        start += startMarker.length();
+        int end = output.indexOf(endMarker, start);
+        if (end < 0) {
+            return Optional.empty();
+        }
+        String report = output.substring(start, end);
+        var matcher = AXIOMS.matcher(report);
         if (!matcher.find()) {
             return Optional.empty();
         }
