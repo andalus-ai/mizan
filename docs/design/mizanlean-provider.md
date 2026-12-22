@@ -10,7 +10,7 @@ The implementation lives in the optional `:integrations:mizan-lean` Gradle modul
 2. An injected `LeanSourceFormalizer` produces a `LeanSource` with a named theorem and proof term.
 3. `LeanVerificationProvider` appends an axiom-inspection command and invokes the configured Lean executable directly, without a shell.
 4. The process runner uses a temporary workspace, applies the effective timeout, drains output with a one-MiB retention cap, terminates descendants on timeout, and attempts workspace cleanup.
-5. A successful exit is not sufficient by itself. The provider requires a parseable axiom report and rejects dependencies outside the configured allowlist.
+5. A successful exit is not sufficient by itself. The provider brackets the appended `#print axioms` output with per-run random markers, parses only that bounded region, requires a parseable axiom report, and rejects dependencies outside the configured allowlist. This prevents ordinary source output emitted before the inspection command from spoofing the report.
 6. Only then does the provider return `PROVED` with a `ProofArtifact` bound to the exact proposition and assumptions from the request.
 
 ## Public types
