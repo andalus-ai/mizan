@@ -169,7 +169,7 @@ public final class LeanVerificationProvider implements VerificationProvider {
                 + "#print axioms "
                 + source.theoremName()
                 + System.lineSeparator()
-                + "#eval IO.println \\"" + endMarker + "\\""
+                + "#eval IO.println \"" + endMarker + "\""
                 + System.lineSeparator();
     }
 
