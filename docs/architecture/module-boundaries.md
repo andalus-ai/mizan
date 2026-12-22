@@ -42,18 +42,16 @@ It intentionally does not include a provider registry, scheduling/orchestration,
 
 ## MizanLean
 
-Owns Java interoperability with Lean 4:
-- Lean executable/toolchain discovery and configuration.
-- Process/session lifecycle and communication.
-- Lean source submission and diagnostics.
-- Optional Lake project and dependency management.
-- Lean-specific artifact metadata.
+The optional `:integrations:mizan-lean` Gradle module depends on `:core:mizan-verification` and owns:
+- Lean executable configuration.
+- Caller-supplied Math IR-to-Lean formalization contract.
+- Process lifecycle, timeout, temporary workspace, and diagnostics.
+- Lean theorem axiom inspection and trust allowlisting.
+- Lean-specific proof artifacts and optional future Lake integration.
 
-The process integration should be the initial implementation path. A direct native/FFM path is a future option only if justified by a stable interface and measured benefit.
+The first implementation uses process execution. A direct native/FFM path is not justified; consider it only if a stable supported interface and measured benefit emerge. MizanLean does not require the full interpretation stack.
 
-MizanLean should be usable independently where practical and must not require the full Mizan interpretation stack.
-
-## Optional integrations
+## Other optional integrations
 
 - **Aljabr:** numerical, linear algebra, tensor, statistical, and scientific execution.
 - **CAS:** symbolic computation providers.

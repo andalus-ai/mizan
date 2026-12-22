@@ -10,7 +10,7 @@ Mizan connects mathematical representations and reasoning workflows with numeric
 - **Interpretation** — parsing, semantic analysis, symbol resolution, and mathematical formalization.
 - **Transformation** — expression and proposition traversal, immutable structural transformation, and mathematically justified rewrite rules.
 - **Verification API** — provider-neutral verification requests, outcomes, diagnostics, and proof-artifact metadata.
-- **MizanLean** — Java interoperability with Lean 4 for formalization workflows and proof checking.
+- **MizanLean** — optional Java integration with Lean 4 for process-based proof checking.
 - **Integrations** — optional providers such as Aljabr, computer algebra systems, and mathematical renderers.
 
 ## Design principles
@@ -24,7 +24,7 @@ Mizan connects mathematical representations and reasoning workflows with numeric
 
 ## Status
 
-Mizan is in its initial implementation phase. Math IR establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, immutable symbol contexts, propositions, assumption sets, and artifact-level source provenance. Interpretation provides initial symbol resolution, scalar type inference, signature checks, and semantic diagnostics. Transformation provides reusable expression and proposition visitors/transformers, explicit expression rewrite preconditions, bounded deterministic expression pipelines, traces, and artifact-level lineage propagation. The optional arithmetic-rules module provides exact literal folding for integer, rational, and supported decimal operations; it deliberately excludes approximate arithmetic and unsupported exact results. The verification module now defines provider-neutral requests, result statuses, diagnostics, a provider SPI, and proof-artifact metadata; no concrete prover adapter or verification orchestration is included yet. Parsers and external integrations are being developed incrementally.
+Mizan is in its initial implementation phase. Math IR establishes immutable expression nodes, exact/approximate numeric value models, mathematical types and domains, immutable symbol contexts, propositions, assumption sets, and artifact-level source provenance. Interpretation provides initial symbol resolution, scalar type inference, signature checks, and semantic diagnostics. Transformation provides reusable expression and proposition visitors/transformers, explicit expression rewrite preconditions, bounded deterministic expression pipelines, traces, and artifact-level lineage propagation. The optional arithmetic-rules module provides exact literal folding for integer, rational, and supported decimal operations; it deliberately excludes approximate arithmetic and unsupported exact results. The verification module defines provider-neutral requests, result statuses, diagnostics, a provider SPI, and proof-artifact metadata. The optional MizanLean integration adds a process-based Lean 4 provider with explicit source-formalizer injection, timeouts, temporary workspaces, diagnostics, and an axiom allowlist. No built-in Math IR-to-Lean formalizer or automatic theorem-discovery engine is included yet.
 
 ## Documentation
 
@@ -35,6 +35,7 @@ Mizan is in its initial implementation phase. Math IR establishes immutable expr
 - [Verification architecture](docs/architecture/verification.md)
 - [Provider-neutral verification API](docs/design/provider-neutral-verification.md)
 - [MizanLean architecture](docs/architecture/mizan-lean.md)
+- [MizanLean provider contract](docs/design/mizanlean-provider.md)
 - [Math IR v1](docs/design/math-ir-v1.md)
 - [Numeric semantics](docs/design/numeric-semantics.md)
 - [Exact numeric constant folding](docs/design/exact-numeric-constant-folding.md)

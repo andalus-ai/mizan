@@ -14,3 +14,6 @@ project(":core:mizan-transform-arithmetic").projectDir = file("core/mizan-transf
 
 include(":core:mizan-verification")
 project(":core:mizan-verification").projectDir = file("core/mizan-verification")
+
+include(":integrations:mizan-lean")
+project(":integrations:mizan-lean").projectDir = file("integrations/mizan-lean")
